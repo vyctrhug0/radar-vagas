@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f4f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#18181b" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Radar de Vagas</title>
+  <script>
+    // Manifest inline: as URLs precisam ser absolutas, por isso é montado aqui.
+    (function () {
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+        '<rect width="512" height="512" fill="#0f766e"/>' +
+        '<path d="M286 96 150 284h88l-14 132 138-190h-90z" fill="#fde047"/></svg>';
+      var icone = 'data:image/svg+xml,' + encodeURIComponent(svg);
+      var base = location.origin + location.pathname;
+      var manifesto = {
+        id: base, name: 'Radar de Vagas', short_name: 'Vagas', lang: 'pt-BR',
+        start_url: base, scope: new URL('./', base).href, display: 'standalone',
+        background_color: '#18181b', theme_color: '#0f766e',
+        icons: [
+          { src: icone, sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+          { src: icone, sizes: 'any', type: 'image/svg+xml', purpose: 'maskable' }
+        ]
+      };
+      function link(rel, href) {
+        var el = document.createElement('link');
+        el.rel = rel; el.href = href;
+        document.head.appendChild(el);
+      }
+      link('icon', icone);
+      link('manifest', 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifesto)));
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="min-h-screen bg-zinc-100 text-zinc-900 antialiased dark:bg-zinc-900 dark:text-zinc-100">
+
+  <header class="mx-auto max-w-2xl px-4 pt-6">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h1 id="contador" class="text-2xl font-bold tracking-tight">Carregando…</h1>
+        <p id="atualizacao" class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">&nbsp;</p>
+      </div>
+      <button id="recarregar" type="button" aria-label="Recarregar vagas"
+        class="grid size-11 shrink-0 place-items-center rounded-lg bg-white hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sticky top-0 z-10 mt-4 border-b border-zinc-300 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900">
+    <div class="mx-auto max-w-2xl px-4 pt-2">
+      <nav id="abas" class="grid grid-cols-4" aria-label="Situação das vagas"></nav>
+    </div>
+  </div>
+
+  <main class="mx-auto max-w-2xl px-4 pb-24 pt-4">
+    <label for="busca" class="sr-only">Buscar vagas</label>
+    <input id="busca" type="search" placeholder="Buscar cargo, empresa, cidade ou palavra-chave" autocomplete="off"
+      class="h-11 w-full rounded-lg border border-zinc-300 bg-white px-3 text-base placeholder:text-zinc-500 dark:border-zinc-700 dark:bg-zinc-800 dark:placeholder:text-zinc-400">
+    <div id="filtros" class="mt-3 flex flex-wrap gap-2" role="group" aria-label="Filtros rápidos"></div>
+    <div id="lista" class="mt-4 space-y-3" aria-live="polite"></div>
+  </main>
+
+  <div id="aviso" role="status"
+    class="pointer-events-none fixed inset-x-0 bottom-6 z-20 mx-auto w-fit max-w-[90vw] rounded-lg bg-zinc-900 px-4 py-2 text-sm text-white opacity-0 transition-opacity dark:bg-zinc-100 dark:text-zinc-900"></div>
+
+  <script>
+    'use strict';
+
+    const CHAVE = 'radar-vagas-v1';
+    const ABAS = [
+      { id: 'nova', nome: 'Novas' },
+      { id: 'candidatada', nome: 'Candidatadas' },
+      { id: 'descartada', nome: 'Descartadas' },
+      { id: 'todas', nome: 'Todas' }
+    ];
+    const FILTROS = [
+      { id: 'todas', nome: 'Todas (≥60%)', passa: () => true },
+      { id: 'top', nome: 'Top Match (≥80%)', passa: v => v.nota >= 80 },
+      { id: 'remoto', nome: 'Só Remoto', passa: v => v.modelo === 'Remoto' }
+    ];
+    const VAZIO = {
+      nova: 'Nenhuma vaga nova por aqui. O robô busca de novo às 9h, 14h e 19h.',
+      candidatada: 'Toque em “Candidatada” em uma vaga para acompanhá-la aqui.',
+      descartada: 'As vagas que você descartar aparecem aqui.',
+      todas: 'Nenhuma vaga aprovada ainda. O robô busca às 9h, 14h e 19h.'
+    };
+    const BOTAO = 'min-h-11 rounded-lg px-3 text-sm font-semibold ';
+    const BOTAO_NEUTRO = BOTAO + 'bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600';
+    const BOTAO_PRINCIPAL = BOTAO + 'bg-teal-700 text-white hover:bg-teal-800';
+
+    const $ = id => document.getElementById(id);
+    let vagas = [];
+    let aba = 'nova';
+    let filtro = 'todas';
+    let erroCarga = '';
+    let memoria = lerMemoria();
+
+    // --- Situação das vagas, salva neste navegador ---------------------------
+    // Formato: { [id]: { status, vaga? } }. A cópia da vaga candidatada é guardada
+    // porque o robô apaga do JSON tudo o que passa de 21 dias.
+    function lerMemoria() {
+      try { return JSON.parse(localStorage.getItem(CHAVE)) || {}; }
+      catch { return {}; }
+    }
+    function statusDe(id) { return memoria[id]?.status || 'nova'; }
+    function mudarStatus(vaga, status) {
+      if (status === 'nova') delete memoria[vaga.id];
+      else if (status === 'candidatada') memoria[vaga.id] = { status, vaga };
+      else memoria[vaga.id] = { status };
+      try { localStorage.setItem(CHAVE, JSON.stringify(memoria)); }
+      catch { avisar('Não foi possível salvar neste navegador'); }
+      desenhar();
+    }
+    function todasAsVagas() {
+      const ids = new Set(vagas.map(v => v.id));
+      const antigas = Object.values(memoria).map(m => m.vaga).filter(v => v && !ids.has(v.id));
+      return vagas.concat(antigas);
+    }
+
+    // --- Utilidades -----------------------------------------------------------
+    // Textos entram por textContent, nunca por innerHTML: vêm de sites externos.
+    function criar(tag, classe, texto) {
+      const el = document.createElement(tag);
+      if (classe) el.className = classe;
+      if (texto !== undefined) el.textContent = texto;
+      return el;
+    }
+    function botao(texto, classe, aoClicar) {
+      const el = criar('button', classe, texto);
+      el.type = 'button';
+      el.addEventListener('click', aoClicar);
+      return el;
+    }
+    const semAcento = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    function dataHora(iso) {
+      const d = new Date(iso);
+      if (isNaN(d)) return '';
+      const parte = o => d.toLocaleString('pt-BR', { timeZone: 'America/Maceio', ...o });
+      return parte({ day: '2-digit', month: '2-digit' }) + ' ' + parte({ hour: '2-digit', minute: '2-digit' });
+    }
+    let relogioAviso;
+    function avisar(texto) {
+      $('aviso').textContent = texto;
+      $('aviso').style.opacity = 1;
+      clearTimeout(relogioAviso);
+      relogioAviso = setTimeout(() => { $('aviso').style.opacity = 0; }, 2200);
+    }
+    async function copiar(texto) {
+      try {
+        await navigator.clipboard.writeText(texto);
+      } catch {
+        const area = criar('textarea');
+        area.value = texto;
+        area.style.position = 'fixed';
+        document.body.append(area);
+        area.select();
+        const ok = document.execCommand('copy');
+        area.remove();
+        if (!ok) return avisar('Não foi possível copiar');
+      }
+      avisar('Palavras-chave copiadas');
+    }
+
+    // --- Desenho da tela ------------------------------------------------------
+    function corDaNota(nota) {
+      if (nota >= 80) return 'bg-teal-700 text-white';
+      if (nota >= 70) return 'bg-amber-300 text-zinc-900';
+      return 'bg-zinc-300 text-zinc-900 dark:bg-zinc-600 dark:text-white';
+    }
+
+    function cartao(v) {
+      const status = statusDe(v.id);
+      const el = criar('article', 'rounded-xl bg-white p-4 dark:bg-zinc-800');
+
+      const topo = criar('div', 'flex items-start gap-3');
+      const nota = criar('span', 'shrink-0 rounded-lg px-2 py-1 text-lg font-bold tabular-nums ' + corDaNota(v.nota), v.nota + '%');
+      const titulos = criar('div', 'min-w-0');
+      titulos.append(
+        criar('h2', 'font-semibold leading-snug break-words', v.titulo),
+        criar('p', 'text-sm text-zinc-600 dark:text-zinc-400 break-words', v.empresa)
+      );
+      topo.append(nota, titulos);
+
+      const detalhes = [v.modelo, v.cidade, 'Coletada em ' + dataHora(v.data_coleta)];
+      if (aba === 'todas' && status !== 'nova') detalhes.push(status === 'candidatada' ? 'Candidatada' : 'Descartada');
+      el.append(topo, criar('p', 'mt-3 text-sm font-medium', detalhes.filter(Boolean).join(' · ')));
+
+      if (v.motivo_match) el.append(criar('p', 'mt-2 text-sm leading-relaxed', v.motivo_match));
+      if (v.pontos_atencao) {
+        const p = criar('p', 'mt-2 text-sm leading-relaxed text-amber-800 dark:text-amber-300');
+        p.append(criar('strong', '', 'Atenção: '), v.pontos_atencao);
+        el.append(p);
+      }
+
+      const palavras = v.palavras_chave_ats || [];
+      if (palavras.length) {
+        const chips = criar('ul', 'mt-3 flex flex-wrap gap-1.5');
+        chips.setAttribute('aria-label', 'Palavras-chave para a candidatura');
+        palavras.forEach(p => chips.append(criar('li', 'rounded-md bg-zinc-100 px-2 py-1 text-xs dark:bg-zinc-700', p)));
+        el.append(chips);
+      }
+
+      const acoes = criar('div', 'mt-4 grid grid-cols-2 gap-2');
+      if (/^https?:\/\//i.test(v.link || '')) {
+        const ver = criar('a', BOTAO_PRINCIPAL + ' grid place-items-center', 'Ver Vaga');
+        ver.href = v.link;
+        ver.target = '_blank';
+        ver.rel = 'noopener noreferrer';
+        acoes.append(ver);
+      }
+      if (palavras.length) acoes.append(botao('Copiar Palavras-Chave', BOTAO_NEUTRO, () => copiar(palavras.join(', '))));
+      if (status !== 'candidatada') acoes.append(botao('Candidatada', BOTAO_NEUTRO, () => { mudarStatus(v, 'candidatada'); avisar('Movida para Candidatadas'); }));
+      if (status !== 'descartada') acoes.append(botao('Descartar', BOTAO_NEUTRO, () => { mudarStatus(v, 'descartada'); avisar('Movida para Descartadas'); }));
+      if (status !== 'nova') acoes.append(botao('Voltar para Novas', BOTAO_NEUTRO, () => mudarStatus(v, 'nova')));
+      el.append(acoes);
+      return el;
+    }
+
+    function desenhar() {
+      const todas = todasAsVagas();
+      const conta = id => id === 'todas' ? todas.length : todas.filter(v => statusDe(v.id) === id).length;
+
+      const novas = conta('nova');
+      if (!erroCarga) $('contador').textContent = novas === 1 ? '1 vaga nova' : novas + ' vagas novas';
+
+      $('abas').replaceChildren(...ABAS.map(a => {
+        const ativa = a.id === aba;
+        const b = botao('', 'min-h-12 border-b-2 px-0.5 text-xs font-semibold sm:text-sm ' + (ativa
+          ? 'border-teal-700 text-teal-800 dark:border-teal-400 dark:text-teal-300'
+          : 'border-transparent text-zinc-600 dark:text-zinc-400'), () => { aba = a.id; desenhar(); });
+        b.append(a.nome, criar('span', 'block text-xs font-normal tabular-nums', conta(a.id)));
+        if (ativa) b.setAttribute('aria-current', 'page');
+        return b;
+      }));
+
+      $('filtros').replaceChildren(...FILTROS.map(f => {
+        const ativo = f.id === filtro;
+        const b = botao(f.nome, 'min-h-10 rounded-full px-3 text-sm font-medium ' + (ativo
+          ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
+          : 'bg-white dark:bg-zinc-800'), () => { filtro = f.id; desenhar(); });
+        b.setAttribute('aria-pressed', ativo);
+        return b;
+      }));
+
+      const termos = semAcento($('busca').value).split(/\s+/).filter(Boolean);
+      const passaFiltro = FILTROS.find(f => f.id === filtro).passa;
+      const naAba = todas.filter(v => aba === 'todas' || statusDe(v.id) === aba);
+      const visiveis = naAba.filter(v => {
+        const texto = semAcento([v.titulo, v.empresa, v.cidade, v.modelo, v.motivo_match, ...(v.palavras_chave_ats || [])].join(' '));
+        return passaFiltro(v) && termos.every(t => texto.includes(t));
+      });
+
+      if (visiveis.length) {
+        $('lista').replaceChildren(...visiveis.map(cartao));
+      } else {
+        const texto = naAba.length ? 'Nenhuma vaga corresponde a esses filtros.' : (erroCarga || VAZIO[aba]);
+        $('lista').replaceChildren(criar('p', 'py-12 text-center text-zinc-600 dark:text-zinc-400', texto));
+      }
+    }
+
+    async function carregar() {
+      try {
+        const r = await fetch('./vagas_aprovadas.json?t=' + Date.now(), { cache: 'no-store' });
+        if (r.status === 404) {
+          erroCarga = 'O robô ainda não rodou. No GitHub, abra Actions e execute “Rodar robô de vagas”.';
+          $('contador').textContent = 'Aguardando a primeira busca';
+        } else {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          const dados = await r.json();
+          vagas = dados.vagas || [];
+          erroCarga = '';
+          $('atualizacao').textContent = 'Última atualização: ' + dataHora(dados.ultima_atualizacao);
+        }
+      } catch {
+        if (vagas.length) avisar('Sem conexão. Mostrando as vagas já carregadas.');
+        else {
+          erroCarga = 'Não foi possível carregar as vagas. Verifique a conexão e toque em recarregar.';
+          $('contador').textContent = 'Falha ao carregar';
+        }
+      }
+      desenhar();
+    }
+
+    $('busca').addEventListener('input', desenhar);
+    $('recarregar').addEventListener('click', async () => {
+      await carregar();
+      if (!erroCarga) avisar('Lista atualizada');
+    });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) carregar(); });
+    carregar();
+  </script>
+</body>
+</html>
