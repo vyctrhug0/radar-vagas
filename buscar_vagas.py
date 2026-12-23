@@ -438,7 +438,7 @@ def main():
             historico.append(vaga["id"])
             log(
                 f"[nota {avaliacao['nota']:>3}] {vaga['titulo']} | {vaga['empresa']}"
-                f" | {avaliacao['modelo']}, {avaliacao['cidade']} | {avaliacao['motivo_match']}"
+                f" | {avaliacao['modelo']}, {avaliacao['cidade']}"
             )
 
             if avaliacao["nota"] >= NOTA_SALVAR:
