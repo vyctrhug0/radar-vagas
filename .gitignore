@@ -5,3 +5,7 @@ __pycache__/
 *.aab
 *.keystore
 signing-key-info.txt
+# Currículo e dados pessoais: só no computador e no celular
+curriculo-base.json
+*.docx
+*.pdf

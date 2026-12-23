@@ -7,6 +7,8 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#090D16">
   <meta name="mobile-web-app-capable" content="yes">
+  <!-- O currículo e a chave ficam neste aparelho: a página só pode se conectar ao Gemini. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://generativelanguage.googleapis.com; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Radar de Vagas</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
@@ -43,7 +45,8 @@
       *, ::before, ::after { animation: none !important; transition: none !important; }
     }
   </style>
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="./tailwind.js"></script>
+  <script src="./curriculo.js"></script>
 </head>
 <body class="min-h-dvh bg-fundo font-sans text-slate-200 antialiased">
 
@@ -102,6 +105,51 @@
     </div>
   </dialog>
 
+  <dialog id="curriculo" aria-labelledby="curriculo-titulo"
+    class="mx-auto mb-0 mt-auto max-h-[88dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-3xl border border-b-0 border-slate-800 bg-cartao p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-slate-200 backdrop:bg-black/60">
+    <h2 id="curriculo-titulo" tabindex="-1" autofocus class="text-lg font-bold text-white outline-none">Gerar currículo</h2>
+    <p id="curriculo-vaga" class="mt-1 text-sm font-medium break-words text-slate-300"></p>
+
+    <div id="cv-config" hidden>
+      <p class="mt-3 text-sm leading-relaxed text-slate-400">Configure uma vez. O currículo e a chave ficam só neste aparelho e não vão para o site. Para gerar, o Gemini recebe suas experiências e formação, sem nome nem contatos.</p>
+      <h3 class="mt-5 text-sm font-bold text-white">1. Currículo-base</h3>
+      <p id="cv-base-estado" class="mt-1 text-sm break-words text-slate-300"></p>
+      <button id="cv-escolher" type="button" class="mt-2 h-12 w-full rounded-2xl border border-slate-700 px-4 text-sm font-bold text-white transition hover:border-ciano active:scale-[.98]">Escolher curriculo-base.json</button>
+      <input id="cv-arquivo" type="file" accept=".json,application/json" class="hidden" aria-label="Arquivo do currículo-base">
+      <label for="cv-chave" class="mt-5 block text-sm font-bold text-white">2. Chave do Gemini</label>
+      <p class="mt-1 text-sm text-slate-400">Crie uma em <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="font-semibold text-cyan-300 underline">aistudio.google.com/apikey</a> e cole aqui.</p>
+      <input id="cv-chave" type="password" autocomplete="off" spellcheck="false" placeholder="Cole a chave"
+        class="mt-2 h-12 w-full rounded-2xl border border-slate-700 bg-fundo px-4 font-mono text-base text-white outline-none placeholder:text-slate-400 focus:border-ciano">
+      <button id="cv-salvar" type="button" class="mt-5 h-14 w-full rounded-2xl bg-ciano px-4 text-base font-bold text-fundo transition hover:bg-cyan-400 active:scale-[.98] disabled:opacity-40">Salvar e gerar</button>
+      <button id="cv-apagar" type="button" class="mt-2 h-12 w-full rounded-2xl text-sm font-semibold text-rose-300 transition hover:text-white">Apagar currículo e chave deste aparelho</button>
+    </div>
+
+    <div id="cv-gerando" hidden role="status" class="py-12 text-center">
+      <div class="mx-auto size-10 animate-spin rounded-full border-4 border-slate-700 border-t-ciano"></div>
+      <p class="mt-4 text-sm text-slate-300">Adaptando o currículo a esta vaga…</p>
+    </div>
+
+    <div id="cv-erro" hidden>
+      <p id="cv-erro-texto" role="alert" class="mt-5 text-sm leading-relaxed text-slate-200"></p>
+      <button id="cv-tentar" type="button" class="mt-5 h-14 w-full rounded-2xl bg-ciano px-4 text-base font-bold text-fundo transition hover:bg-cyan-400 active:scale-[.98] disabled:opacity-40">Tentar de novo</button>
+    </div>
+
+    <div id="cv-resultado" hidden>
+      <label for="cv-resumo" class="mt-5 block text-sm font-bold text-white">Resumo profissional</label>
+      <p id="cv-resumo-nota" class="mt-1 text-sm leading-relaxed text-slate-400"></p>
+      <textarea id="cv-resumo" rows="8" class="mt-2 w-full rounded-2xl border border-slate-700 bg-fundo p-4 text-base leading-relaxed text-white outline-none focus:border-ciano"></textarea>
+      <h3 class="mt-4 text-sm font-bold text-white">Itens em destaque</h3>
+      <div id="cv-itens"></div>
+      <button id="cv-baixar" type="button" class="mt-5 h-14 w-full rounded-2xl bg-ciano px-4 text-base font-bold text-fundo transition hover:bg-cyan-400 active:scale-[.98] disabled:opacity-40">Baixar PDF</button>
+      <button id="cv-refazer" type="button" class="mt-2 h-14 w-full rounded-2xl border border-slate-700 px-4 text-base font-bold text-white transition hover:border-ciano active:scale-[.98]">Gerar outra versão</button>
+    </div>
+
+    <div class="mt-2 grid grid-cols-2 gap-2">
+      <button id="cv-abrir-config" type="button" class="h-12 rounded-2xl text-sm font-semibold text-slate-300 transition hover:text-white">Configurar</button>
+      <button id="cv-fechar" type="button" class="col-start-2 h-12 rounded-2xl text-sm font-semibold text-slate-300 transition hover:text-white">Fechar</button>
+    </div>
+  </dialog>
+
   <main class="mx-auto max-w-2xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4">
     <div id="resumo" class="grid grid-cols-3 gap-2" role="group" aria-label="Resumo"></div>
 
@@ -156,6 +204,7 @@
       externo: ['M14 4h6v6', 'M20 4l-9 9', 'M18 14v6H4V6h6'],
       copiar: ['M9 9h11v11H9z', 'M15 9V4H4v11h5'],
       conversa: ['M4 5h16v11H10l-5 4v-4H4z', 'M8 9h8', 'M8 12h5'],
+      curriculo: ['M6 3h8l5 5v13H6z', 'M14 3v5h5', 'M9 13h7', 'M9 17h5'],
       empresa: ['M5 21V4h9v17', 'M14 9h5v12', 'M3 21h18', 'M8 8h3', 'M8 12h3', 'M8 16h3'],
       cidade: ['M12 21s7-6 7-11.500a7 7 0 0 0-14 0C5 15 12 21 12 21', 'M12 7.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4'],
       Remoto: ['M3 11 12 4l9 7', 'M5 10v10h14V10', 'M10 20v-5h4v5'],
@@ -197,14 +246,8 @@
     const STATUS_SALVOS = ['candidatada', 'descartada'];
     function exportarMarcacoes() {
       const conteudo = { app: 'radar-vagas', versao: 1, exportado_em: new Date().toISOString(), marcacoes: memoria };
-      const url = URL.createObjectURL(new Blob([JSON.stringify(conteudo, null, 2)], { type: 'application/json' }));
-      const a = criar('a');
-      a.href = url;
-      a.download = 'radar-vagas-backup-' + new Date().toLocaleDateString('sv-SE') + '.json';
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      baixar(new Blob([JSON.stringify(conteudo, null, 2)], { type: 'application/json' }),
+        'radar-vagas-backup-' + new Date().toLocaleDateString('sv-SE') + '.json');
       $('backup').close();
       avisar('Backup enviado para os Downloads');
     }
@@ -215,7 +258,7 @@
       const v = m.vaga;
       if (!v || String(v.id) !== id || !v.titulo) return null;
       const vaga = { id, nota: Math.max(0, Math.min(100, Number(v.nota) || 0)) };
-      for (const campo of ['titulo', 'empresa', 'local', 'link', 'modelo', 'cidade', 'motivo_match', 'pontos_atencao', 'data_coleta', 'site']) {
+      for (const campo of ['titulo', 'empresa', 'local', 'link', 'modelo', 'cidade', 'motivo_match', 'pontos_atencao', 'data_coleta', 'site', 'descricao']) {
         vaga[campo] = typeof v[campo] === 'string' ? v[campo] : '';
       }
       const roteiro = limparRoteiro(v.roteiro);
@@ -320,6 +363,16 @@
       clearTimeout(relogioAviso);
       relogioAviso = setTimeout(() => mostrar(false), 2200);
     }
+    function baixar(blob, nome) {
+      const url = URL.createObjectURL(blob);
+      const a = criar('a');
+      a.href = url;
+      a.download = nome;
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    }
     async function copiar(texto, mensagem) {
       try {
         await navigator.clipboard.writeText(texto);
@@ -405,6 +458,67 @@
       $('roteiro').scrollTop = 0;
     }
 
+    // --- Currículo por vaga (a lógica fica em curriculo.js) ----------------------
+    const CHAVE_CV = 'radar-vagas-curriculo';
+    const cv = { vaga: null, base: null, chave: '', atual: null, prontos: new Map(), pedido: 0 };
+    function lerCv() {
+      try {
+        const salvo = JSON.parse(localStorage.getItem(CHAVE_CV)) || {};
+        cv.base = Curriculo.validarBase(salvo.base);
+        cv.chave = typeof salvo.chave === 'string' ? salvo.chave : '';
+      } catch { cv.base = null; cv.chave = ''; }
+    }
+    function etapaCv(id) {
+      ['cv-config', 'cv-gerando', 'cv-erro', 'cv-resultado'].forEach(e => { $(e).hidden = e !== id; });
+      $('cv-abrir-config').hidden = id === 'cv-config' || id === 'cv-gerando';
+      $('curriculo').scrollTop = 0;
+    }
+    function configurarCv() {
+      $('cv-base-estado').textContent = cv.base ? 'Carregado: ' + cv.base.nome : 'Nenhum arquivo escolhido.';
+      $('cv-chave').value = cv.chave;
+      $('cv-salvar').disabled = !cv.base;
+      $('cv-apagar').hidden = !localStorage.getItem(CHAVE_CV);
+      etapaCv('cv-config');
+    }
+    function abrirCurriculo(v) {
+      cv.vaga = v;
+      lerCv();
+      $('curriculo-vaga').textContent = [v.titulo, v.empresa].filter(Boolean).join(' · ');
+      $('curriculo').showModal();
+      if (!cv.base || !cv.chave) configurarCv();
+      else if (cv.prontos.has(v.id)) mostrarCv(cv.prontos.get(v.id));
+      else gerarCv();
+    }
+    async function gerarCv() {
+      const v = cv.vaga, pedido = ++cv.pedido;
+      etapaCv('cv-gerando');
+      try {
+        const pronto = await Curriculo.gerar(cv.base, v, cv.chave);
+        if (pedido !== cv.pedido) return;  // outra vaga foi aberta ou a janela foi fechada
+        cv.prontos.set(v.id, pronto);
+        mostrarCv(pronto);
+      } catch (e) {
+        if (pedido !== cv.pedido) return;
+        $('cv-erro-texto').textContent = e.message;
+        etapaCv('cv-erro');
+      }
+    }
+    function mostrarCv(c) {
+      cv.atual = c;
+      $('cv-resumo').value = c.resumo;
+      $('cv-resumo-nota').textContent = c.resumoOriginal
+        ? 'A IA não trouxe um resumo confiável, então mantive o seu original. Edite se quiser.'
+        : 'Escrito pela IA. Confira se tudo é verdade e edite se precisar.';
+      $('cv-itens').replaceChildren(...c.experiencias.map(e => {
+        const bloco = criar('div', 'mt-3');
+        const lista = criar('ul', 'mt-1 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-300');
+        e.itens.forEach(t => lista.append(criar('li', '', t)));
+        bloco.append(criar('p', 'text-sm font-semibold text-cyan-300', e.empresa), lista);
+        return bloco;
+      }));
+      etapaCv('cv-resultado');
+    }
+
     // --- Cartão da vaga -------------------------------------------------------
     function corDaNota(nota) {
       if (nota >= 80) return 'text-esmeralda';
@@ -483,10 +597,11 @@
         el.append(chips);
       }
 
-      const atalhos = criar('div', 'mt-2 flex flex-wrap gap-x-5');
+      const atalhos = criar('div', 'mt-4 grid grid-cols-2 gap-2');
       const atalho = (nomeIcone, texto, aoClicar) => atalhos.append(botao(
-        'inline-flex min-h-11 items-center gap-2 rounded-xl px-1 text-sm font-semibold text-cyan-300 transition hover:text-white active:scale-[.98]',
+        'flex min-h-12 min-w-0 items-center gap-2 rounded-xl border border-slate-800 px-3 py-1.5 text-left text-xs font-semibold text-cyan-300 transition hover:border-slate-700 hover:text-white active:scale-[.98] active:bg-ciano/10',
         aoClicar, icone(nomeIcone, 'size-4'), texto));
+      atalho('curriculo', 'Gerar currículo', () => abrirCurriculo(v));
       if (palavras.length) atalho('copiar', 'Copiar termos ATS', () => copiar(palavras.join(', '), 'Copiado para o currículo!'));
       if (!SEM_EMPRESA.test(semAcento(v.empresa).trim())) atalho('empresa', 'Conhecer a empresa', () => abrirEmpresa(v));
       const roteiro = limparRoteiro(v.roteiro);
@@ -601,6 +716,46 @@
     $('backup').addEventListener('click', e => { if (e.target === $('backup')) $('backup').close(); });
     $('fechar-empresa').addEventListener('click', () => $('empresa').close());
     $('empresa').addEventListener('click', e => { if (e.target === $('empresa')) $('empresa').close(); });
+    const guardarCv = () => {
+      try { localStorage.setItem(CHAVE_CV, JSON.stringify({ base: cv.base, chave: cv.chave })); return true; }
+      catch { avisar('Não foi possível salvar neste navegador'); return false; }
+    };
+    $('cv-escolher').addEventListener('click', () => $('cv-arquivo').click());
+    $('cv-arquivo').addEventListener('change', async e => {
+      const [arquivo] = e.target.files;
+      if (!arquivo) return;
+      let base = null;
+      try { base = Curriculo.validarBase(JSON.parse(await arquivo.text())); } catch { /* tratado abaixo */ }
+      e.target.value = '';
+      if (!base) { $('cv-base-estado').textContent = 'Este arquivo não é um currículo-base. Escolha o curriculo-base.json.'; return; }
+      cv.base = base;
+      cv.prontos.clear();
+      $('cv-base-estado').textContent = 'Carregado: ' + base.nome;
+      $('cv-salvar').disabled = false;
+    });
+    $('cv-salvar').addEventListener('click', () => {
+      const chave = $('cv-chave').value.trim();
+      if (!chave) { $('cv-chave').focus(); return; }
+      cv.chave = chave;
+      if (guardarCv()) gerarCv();
+    });
+    $('cv-apagar').addEventListener('click', () => {
+      localStorage.removeItem(CHAVE_CV);
+      cv.base = null; cv.chave = ''; cv.prontos.clear();
+      configurarCv();
+    });
+    $('cv-tentar').addEventListener('click', gerarCv);
+    $('cv-refazer').addEventListener('click', gerarCv);
+    $('cv-abrir-config').addEventListener('click', configurarCv);
+    $('cv-resumo').addEventListener('input', () => { cv.atual.resumo = $('cv-resumo').value; });
+    $('cv-baixar').addEventListener('click', () => {
+      baixar(Curriculo.pdf(cv.atual), Curriculo.nomeArquivo(cv.atual, cv.vaga));
+      $('curriculo').close();
+      avisar('Currículo enviado para os Downloads');
+    });
+    $('cv-fechar').addEventListener('click', () => $('curriculo').close());
+    $('curriculo').addEventListener('close', () => { cv.pedido++; });
+    $('curriculo').addEventListener('click', e => { if (e.target === $('curriculo')) $('curriculo').close(); });
     $('fechar-roteiro').addEventListener('click', () => $('roteiro').close());
     $('roteiro').addEventListener('click', e => { if (e.target === $('roteiro')) $('roteiro').close(); });
     $('copiar-roteiro').addEventListener('click', async () => {

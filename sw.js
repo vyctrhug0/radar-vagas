@@ -3,14 +3,13 @@
 // Rede primeiro, cache só quando não há conexão: as vagas nunca ficam velhas
 // para quem está online. Mude a versão se a lista de arquivos mudar.
 const PREFIXO = 'radar-vagas-';
-const CACHE = PREFIXO + 'v2';
-const TAILWIND = 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4';
+const CACHE = PREFIXO + 'v3';
 // Precisa ser igual ao endereço usado no index.html.
 const FONTES = 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';
 const EXTERNOS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
-const ESSENCIAIS = ['./', './manifest.json', './icon-192.png', './icon-512.png'];
-// Podem falhar sem impedir a instalação (CDN fora do ar, robô que ainda não rodou).
-const OPCIONAIS = [TAILWIND, FONTES, './vagas_aprovadas.json'];
+const ESSENCIAIS = ['./', './manifest.json', './tailwind.js', './curriculo.js', './icon-192.png', './icon-512.png'];
+// Podem falhar sem impedir a instalação (fontes fora do ar, robô que ainda não rodou).
+const OPCIONAIS = [FONTES, './vagas_aprovadas.json'];
 
 self.addEventListener('install', evento => {
   evento.waitUntil((async () => {
@@ -34,7 +33,7 @@ self.addEventListener('fetch', evento => {
   const { request } = evento;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  const externo = url.href === TAILWIND || EXTERNOS.includes(url.origin);
+  const externo = EXTERNOS.includes(url.origin);
   if (url.origin !== location.origin && !externo) return;
 
   // O painel pede o JSON com ?t=..., então a chave do cache ignora a query.
@@ -45,7 +44,7 @@ self.addEventListener('fetch', evento => {
   evento.respondWith((async () => {
     const cache = await caches.open(CACHE);
     try {
-      const resposta = await fetch(url.href === TAILWIND ? TAILWIND : request);
+      const resposta = await fetch(request);
       if (resposta.ok) evento.waitUntil(cache.put(chave, resposta.clone()));
       return resposta;
     } catch (erro) {
