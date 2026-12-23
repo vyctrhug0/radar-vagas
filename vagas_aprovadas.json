@@ -1,6 +1,116 @@
 {
-  "ultima_atualizacao": "2026-12-23T02:51:00+00:00",
+  "ultima_atualizacao": "2026-12-23T18:42:46+00:00",
   "vagas": [
+    {
+      "id": "dHNuVmFXTE1JMUFnVEZYNUFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZblZpZGxnMGFFSldTbmxXVkdkNFZHZFZUV0Z0Y1hreE5qWmpibWxwT1hwdWFYQTNiRjkyT0hWcmFscExUWEZDWldkTmQyOWxWakpoYWkxck1YRnBkbkpHZERsRU1ubHJOR3BhYlVaRGJHWkxXbU5YVFU5TFVETXRNSFpJYm5OMlFsbDNkV2hxY0ZWaFFVcFFUMjFKVjFSUmIwbHRkME42UjFoQlVVaGhXVTFpZVRGb1Qya1NGMnQ0VlhOaE5VTnlTMkZJYkRKeWIxQnZUVFkyTUVGekdpSkJTRTR3UlRkSGJYQTFWWFYzTUZwYVJHczRWMVZPZEhObmNVc3pObkphUVcxUjo3YzE0ZjUzMw",
+      "titulo": "AutoCAD Specialist / Tarefas de desenho técnico para IA",
+      "empresa": "SME Careers",
+      "local": "Qualquer lugar",
+      "link": "https://www.nerdin.com.br/vaga_emprego/vaga-autocad-specialist-tarefas-de-desenho-tecnico-para-ia-101000.php",
+      "site": "",
+      "descricao": "📐 Oportunidade remota para quem usa AutoCAD! Esta vaga é oferecida pela SME Careers, subsidiária da SuperAnnotate que fornece dados de treinamento para os maiores laboratórios de IA do mundo. Inscreva-se pelo link abaixo: 👉 https://sme.careers/apply?referral=rp--b800a8&jobId=AutoCAD-26-201 A SME Careers busca especialistas em AutoCAD para criar tarefas realistas e desafiadoras de desenho técnico no computador. Você cria as tarefas, documenta tudo na plataforma da SuperAnnotate, prepara o ambiente e grava a si mesmo executando cada uma, ensinando modelos de IA a usar o AutoCAD como um usuário real. A vaga é 100% remota, com pagamento por hora. Principais atividades: - Criar tarefas de desenho 2D, configuração de desenho, layers, cotas, blocos, layouts, carimbos, plotagem, anotações e xrefs - Preparar o ambiente: AutoCAD instalado, arquivos, templates e referências prontos - Gravar a execução das tarefas no seu computador - Documentar contexto, passos, objetivos e arquivos de cada tarefa - Revisar gravação e documentação antes de enviar ATENÇÃO: o trabalho exige gravar a tela do seu computador enquanto você executa as tarefas. O anúncio não informa a carga horária semanal; a estimativa em reais considera 20h por semana. ATENÇÃO à remuneração: o anúncio informa apenas o teto (até $30 por hora); o valor inicial não foi divulgado.",
+      "nota": 80,
+      "modelo": "Remoto",
+      "cidade": "Brasil",
+      "motivo_match": "A vaga de AutoCAD Specialist exige a criação de tarefas de desenho técnico 2D e documentação para treinamento de modelos de inteligência artificial. O trabalho é 100% remoto, com pagamento por hora e necessidade de gravação de tela.",
+      "palavras_chave_ats": [
+        "AutoCAD",
+        "desenho técnico",
+        "layers",
+        "blocos",
+        "layouts",
+        "anotações"
+      ],
+      "pontos_atencao": "Exige gravar a tela do computador durante a execução das tarefas e documentar todo o processo na plataforma da SuperAnnotate.",
+      "data_coleta": "2026-12-23T18:40:54+00:00",
+      "roteiro": {
+        "temas": [
+          "AutoCAD 2D: configuracao de layers, cotas e blocos",
+          "Desenho Tecnico: criacao de layouts, carimbos e plotagem",
+          "Referencias Externas: uso correto de xrefs e anotacoes",
+          "Documentacao de Processos: clareza na SuperAnnotate e gravacao de tela",
+          "Treinamento de IA: explicacao passo a passo de tarefas tecnicas"
+        ],
+        "perguntas_provaveis": [
+          {
+            "pergunta": "Qual e a sua experiencia com desenho tecnico 2D no AutoCAD?",
+            "dica": "Mostre dominio pratico em criar tarefas com layers, blocos, layouts e cotas."
+          },
+          {
+            "pergunta": "Voce se sente confortavel gravando a tela do seu computador durante o trabalho?",
+            "dica": "Confirme que voce possui os recursos necessarios e tolera essa rotina de gravacao."
+          },
+          {
+            "pergunta": "Como voce documenta o contexto e os passos de um projeto tecnico?",
+            "dica": "Destaque sua capacidade de registrar etapas de forma clara na plataforma SuperAnnotate."
+          },
+          {
+            "pergunta": "Como voce prepara o ambiente com arquivos, templates e referencias antes de comecar?",
+            "dica": "Explique seu metodo organizado para configurar o espaco de trabalho no AutoCAD."
+          }
+        ],
+        "perguntas_empresa": [
+          "Qual e a carga horaria semanal esperada para esta posicao remota?",
+          "Quais sao os criterios de qualidade usados para avaliar as gravacoes de tela e documentacoes?",
+          "Como funciona o fluxo de revisao das tarefas antes do envio final?"
+        ]
+      }
+    },
+    {
+      "id": "YmY5eER4N3BTTThaZkxBUUFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZbXB1U1hWdGJUZFdOVEZtUzJ0bFRGcGlRemhYV1RWbE5sVTVUVXQyUzB4SWVVRm5ZMmwwYm5wUFoyNUJOSFJ6Wm1vM1FWQk5ZVEkwT1ZGR1JGcEdXa1I0ZEVsNWRYTmZaV3hFY3pGaldVMUVWMTl0YVdOWlJrcGxZVEJMYTJKSVRFOXlSSEUwUjFwR1NtUk5OMnd3Vm5jeFluRmtlSFZhUzJ0WmNWcHhiMDlQZGpJeFUxQVNGMnA0VlhOaE4wUnpRblY1TVdoMlkxQTJUV3B0YTFGbkdpSkJTRTR3UlRkR2FITkRiV2gzZWpWaWRtMHRZWHBPTUdnMWJERm1VbXRoZW1wbjo0YTNmNTA0OA",
+      "titulo": "VAGAS PARA ÁREAS DE MANUTENÇÃO PREDIAL, ELETRICA, ELETROTECNICA E REFRIGERAÇÃO",
+      "empresa": "EQS ENGENHARIA",
+      "local": "Maceió - AL",
+      "link": "https://www.catho.com.br/vagas/vagas-para-areas-de-manutencao-predial-eletrica-eletrotecnica-e-refrigeracao/39334195/",
+      "site": "",
+      "descricao": "Olá! Tudo bem?\nSomos da EQS Engenharia e estamos realizando um levantamento de profissionais para futuras oportunidades em nossos contratos na região de Maceió/AL, tanto para vagas efetivas quanto para cobertura de férias (feristas).\nEstamos buscando profissionais das áreas de manutenção predial, elétrica, eletrotécnica e refrigeração.\nCaso tenha interesse em participar de nossos processos seletivos, pedimos que nos informe:\nLocalização atual (cidade/estado);\nCargo de interesse;\nÁrea de atuação e experiência profissional;\nCurrículo atualizado em anexo.\nEssas informações serão utilizadas para manter seu cadastro em nosso banco de talentos e possibilitar contato em futuras oportunidades compatíveis com seu perfil.\nAgradecemos pelo interesse e ficamos no aguardo do seu retorno!",
+      "nota": 80,
+      "modelo": "Presencial",
+      "cidade": "Maceió/AL",
+      "motivo_match": "Banco de talentos para profissionais das áreas de manutenção predial, elétrica, eletrotécnica e refrigeração em contratos na região, com modalidade presencial.",
+      "palavras_chave_ats": [
+        "manutenção predial",
+        "elétrica",
+        "eletrotécnica",
+        "refrigeração",
+        "Maceió",
+        "AL"
+      ],
+      "pontos_atencao": "Trata-se de um levantamento para banco de talentos para futuras oportunidades e cobertura de férias na região.",
+      "data_coleta": "2026-12-23T18:40:27+00:00",
+      "roteiro": {
+        "temas": [
+          "Manutenção Predial: rotinas de conservação de edifícios",
+          "Elétrica: comandos elétricos e instalações de baixa tensão",
+          "Eletrotécnica: leitura de diagramas unifilares e instrumentos de medição",
+          "Refrigeração: manutenção preventiva em sistemas de ar condicionado",
+          "Segurança do Trabalho: normas regulamentadoras aplicadas a serviços elétricos"
+        ],
+        "perguntas_provaveis": [
+          {
+            "pergunta": "Qual é a sua experiência com manutenção predial e elétrica?",
+            "dica": "A boa resposta deve detalhar os tipos de equipamentos e instalações em que você atuou."
+          },
+          {
+            "pergunta": "Como você realiza a identificação e correção de falhas em sistemas de refrigeração?",
+            "dica": "A boa resposta deve demonstrar um método lógico de diagnóstico e resolução de problemas."
+          },
+          {
+            "pergunta": "Quais normas regulamentadoras você aplica no seu dia a dia de trabalho?",
+            "dica": "A boa resposta deve citar normas essenciais de segurança, como a NR 10."
+          },
+          {
+            "pergunta": "Você tem disponibilidade para atuar cobrindo férias e em vagas efetivas?",
+            "dica": "A boa resposta deve esclarecer claramente sua flexibilidade de horário e disponibilidade."
+          }
+        ],
+        "perguntas_empresa": [
+          "Quais são os principais contratos de manutenção que a empresa possui na região de Maceió?",
+          "Como funciona a escala de trabalho para as vagas de cobertura de férias?",
+          "Quais são os critérios para a efetivação dos profissionais que entram pelo banco de talentos?"
+        ]
+      }
+    },
     {
       "id": "eVhDSFZTX3ZsOFlFdXhRNkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXa3R5VDBORVRsWTFhemQ0WDNsb00ycDBlV2h5UW5sTGFWVmlaRWM1WXkxeVNUZHFVV3hpUTJsbVVFWnpYMjgxUkZNNVp6UnNhR0prZW5WVk4xbFBWbXh3VURFM1JXcG1TRGQwVnpKYU9HbG5YMkV0TkhndFNrcG5hMDkxWjA5S1ZuaGFYMVZSZUdGc2JrNXdZMGs0ZFhscFltRnBla2hUTjFWd1JXcHFWbkE1YVVWUFprOFNGM2w2V1hKaE5tMWtTM05IZW1oaVNWQTJjRTlQYTBGVkdpSkJTRTR3UlRkSWVqSXpWRXMyWDNabFVtdHZaMjlVUjFsVGNVeHlNVGsyVEZabjoxMWI2ODExYQ",
       "titulo": "Programador de Manutenção",
@@ -52,6 +162,61 @@
           "Quais são os principais softwares de gestão de manutenção utilizados pela empresa?",
           "Como é feita a integração entre a equipe de planejamento e a equipe de campo?",
           "Quais são os principais indicadores de sucesso para esta posição de programador?"
+        ]
+      }
+    },
+    {
+      "id": "SlJ5YlJzTXdyQ3hRMS1zQ0FBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZbWRwVldWTFRUTk5NWE40UzBwdFpFRnVWWFpYZFRGRlFqSTRka1o0YUZsS2FGSkxOUzFTT1VsQ1MwcEtiRTlvVlZOYVJ6Wm5hekZYVnpnelZFZElXbnBYTlU5UFdXcEVSVnBLYkc5ZlJITjRMVVJFT1ZWdFdWOUJkSFZKUm5OZlRVNUZTRkpPZWxOc05WQjNOVUp0YnpZeGQyZGlla2RPZUhOelVXSnNVR3RqUVVkamFqa1NGMnA0VlhOaE4wUnpRblY1TVdoMlkxQTJUV3B0YTFGbkdpSkJTRTR3UlRkRlIza3dRbkF3Y1dKVmExb3lNQzFMTUVoNldISjRkM2d4T0cxbjo0YTNmNTA0OA",
+      "titulo": "VAGAS PARA ÁREAS DE MANUTENÇÃO PREDIAL, ELETRICA, ELETROTECNICA E REFRIGERAÇÃO",
+      "empresa": "EQS ENGENHARIA",
+      "local": "Maceió, AL",
+      "link": "https://br.jooble.org/jdp/4843017343172368819",
+      "site": "",
+      "descricao": "Descrição\n• Local de trabalho: Maceió, AL\n• Regime de contratação de tipo: Efetivo – CLT\n• Jornada: Período Integral\n• Área e especialização profissional: Construção, Manutenção - Manutenção em Geral\n• Nível hierárquico: Operacional\nVALORIZADO\n\nTempo de experiência: Entre 1 e 3 anos\n\nRequisitos\nEscolaridade Mínima: Ensino Médio (2º Grau)\n\nBenefícios adicionais",
+      "nota": 70,
+      "modelo": "Presencial",
+      "cidade": "Maceió/AL",
+      "motivo_match": "Vaga presencial para a área de manutenção elétrica e eletrotécnica em regime CLT, voltada para profissionais com nível operacional e experiência de 1 a 3 anos. A oportunidade abrange atividades de manutenção geral na cidade de Maceió.",
+      "palavras_chave_ats": [
+        "Maceió, AL",
+        "CLT",
+        "Período Integral",
+        "Manutenção",
+        "Eletrotécnica",
+        "Ensino Médio"
+      ],
+      "pontos_atencao": "A vaga exige de 1 a 3 anos de experiência e atuação presencial em período integral.",
+      "data_coleta": "2026-12-23T18:40:42+00:00",
+      "roteiro": {
+        "temas": [
+          "Manutenção Elétrica: rotinas de manutenção preventiva e corretiva em instalações prediais",
+          "Eletrotécnica: leitura e interpretação de diagramas e esquemas elétricos",
+          "Normas Regulamentadoras: conceitos básicos aplicados à segurança em eletricidade",
+          "Refrigeração: princípios básicos de funcionamento e manutenção de sistemas de climatização",
+          "Ferramentas: uso correto de instrumentos de medição e ferramentas manuais"
+        ],
+        "perguntas_provaveis": [
+          {
+            "pergunta": "Qual é a sua experiência anterior com manutenção elétrica predial?",
+            "dica": "A boa resposta deve detalhar o tempo de atuação e os tipos de serviços realizados."
+          },
+          {
+            "pergunta": "Como você procede ao identificar um curto-circuito em uma instalação?",
+            "dica": "A boa resposta deve demonstrar raciocínio lógico e uso correto de equipamentos de medição."
+          },
+          {
+            "pergunta": "Você possui experiência com rotinas de manutenção preventiva?",
+            "dica": "A boa resposta deve citar exemplos práticos de planos de manutenção cumpridos."
+          },
+          {
+            "pergunta": "Como você garante a sua segurança e a dos outros durante o trabalho?",
+            "dica": "A boa resposta deve destacar o uso obrigatório de EPIs e o respeito às normas de segurança."
+          }
+        ],
+        "perguntas_empresa": [
+          "Quais são os principais tipos de edificações atendidos pela equipe de manutenção em Maceió?",
+          "Como é organizada a escala de trabalho e a rotina de atendimento aos chamados?",
+          "Quais são os principais equipamentos de medição disponibilizados pela empresa para a execução das tarefas?"
         ]
       }
     },
