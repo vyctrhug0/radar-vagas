@@ -45,30 +45,37 @@ PAUSA_GEMINI = 6           # segundos entre chamadas (~10 por minuto)
 ESPERAS_RETRY = [15, 45]   # segundos de espera após erro temporário do Gemini
 MAX_FALHAS_SEGUIDAS = 3    # para de insistir se o Gemini estiver fora
 
-# Cada item gasta 1 requisição do JSearch: 2 x 3 execuções x 31 dias = 186/mês.
-BUSCAS = [
-    {
-        "nome": "Local (Maceió e região)",
-        "params": {
-            "query": "Técnico Eletrotécnica OR Programador Obras OR Engenharia Elétrica Maceió",
-            "country": "br",
-            "language": "pt",
-            "date_posted": "3days",
-            "num_pages": "1",
-        },
-    },
-    {
-        "nome": "Remoto (Brasil)",
-        "params": {
-            "query": "Projetista Elétrico OR Cadastro Técnico OR QGIS OR AutoCAD",
-            "country": "br",
-            "language": "pt",
-            "work_from_home": "true",
-            "date_posted": "3days",
-            "num_pages": "1",
-        },
-    },
+# Cada execução faz 2 buscas (1 local + 1 remota): 2 x 3 x 31 dias = 186/mês, dentro
+# da cota de 200. Os termos mudam conforme o horário para variar os cargos.
+# Use termos simples: com "OR" na consulta, o JSearch devolve zero vagas.
+TERMOS_LOCAIS = [
+    "Planejador de manutenção em Maceió",
+    "Eletrotécnica em Maceió",
+    "Engenharia Elétrica em Maceió",
 ]
+TERMOS_REMOTOS = ["Geoprocessamento", "AutoCAD", "Engenharia Elétrica"]
+PARAMS_BUSCA = {
+    "country": "br",
+    "language": "pt",
+    "date_posted": "month",  # com "3days" quase nada aparece; o histórico evita repetição
+    "num_pages": "1",
+}
+MAX_DIAS_PUBLICACAO = 60   # o JSearch devolve anúncios antigos mesmo com date_posted
+PAUSA_JSEARCH = 2          # segundos; o plano grátis recusa chamadas simultâneas
+
+
+def buscas_do_horario(momento):
+    """Manhã, tarde e noite (12h, 17h e 22h UTC) usam termos diferentes."""
+    turno = 0 if momento.hour < 16 else 1 if momento.hour < 21 else 2
+    local, remoto = TERMOS_LOCAIS[turno], TERMOS_REMOTOS[turno]
+    return [
+        {"nome": f"Local: {local}", "params": {**PARAMS_BUSCA, "query": local}},
+        {
+            "nome": f"Remoto: {remoto}",
+            "params": {**PARAMS_BUSCA, "query": remoto, "work_from_home": "true"},
+        },
+    ]
+
 
 ESQUEMA_RESPOSTA = {
     "type": "OBJECT",
@@ -171,6 +178,19 @@ def buscar(busca, rapidapi_key):
     vagas = [v for v in vagas if isinstance(v, dict) and v.get("job_id")]
     log(f"[busca] {busca['nome']}: {len(vagas)} vagas")
     return vagas
+
+
+def publicada_ha_muito_tempo(bruta):
+    """Só descarta com data conhecida; sem data, a vaga segue para avaliação."""
+    try:
+        data = datetime.fromisoformat(
+            str(bruta.get("job_posted_at_datetime_utc")).replace("Z", "+00:00")
+        )
+    except ValueError:
+        return False
+    if data.tzinfo is None:
+        data = data.replace(tzinfo=timezone.utc)
+    return agora() - data > timedelta(days=MAX_DIAS_PUBLICACAO)
 
 
 def extrair_vaga(bruta):
@@ -364,11 +384,19 @@ def main():
     ids_vistos = set(historico)
     assinaturas = {assinatura(v["titulo"], v["empresa"], v["local"]) for v in vagas}
 
-    resultados = [buscar(b, segredos["RAPIDAPI_KEY"]) for b in BUSCAS]
+    resultados = []
+    for indice, busca in enumerate(buscas_do_horario(agora())):
+        if indice:
+            time.sleep(PAUSA_JSEARCH)
+        resultados.append(buscar(busca, segredos["RAPIDAPI_KEY"]))
     buscas_falharam = all(r is None for r in resultados)
 
     novas = []
+    antigas = 0
     for bruta in (v for r in resultados if r for v in r):
+        if publicada_ha_muito_tempo(bruta):
+            antigas += 1
+            continue
         vaga = extrair_vaga(bruta)
         if vaga["id"] in ids_vistos:
             continue
@@ -379,6 +407,7 @@ def main():
             continue
         assinaturas.add(chave)
         novas.append(vaga)
+    log(f"[data] {antigas} anúncios com mais de {MAX_DIAS_PUBLICACAO} dias ignorados")
     log(f"[dedup] {len(novas)} vagas novas para avaliar")
 
     cliente = genai.Client(
