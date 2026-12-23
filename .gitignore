@@ -1,2 +1,7 @@
 meu_perfil.txt
 __pycache__/
+# APK e chaves de assinatura: nunca vão para o repositório público
+*.apk
+*.aab
+*.keystore
+signing-key-info.txt
