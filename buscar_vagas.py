@@ -62,6 +62,7 @@ PARAMS_BUSCA = {
     "num_pages": "1",
 }
 MAX_DIAS_PUBLICACAO = 60   # o JSearch devolve anúncios antigos mesmo com date_posted
+ESPERA_NOVA_BUSCA = 10     # segundos antes de repetir uma busca que falhou
 PAUSA_JSEARCH = 2          # segundos; o plano grátis recusa chamadas simultâneas
 
 
@@ -155,7 +156,16 @@ def ler_perfil():
 # Busca de vagas
 # ---------------------------------------------------------------------------
 def buscar(busca, rapidapi_key):
-    """Retorna a lista de vagas ou None se a chamada falhar."""
+    """Tenta duas vezes. Retorna a lista de vagas ou None se as duas falharem."""
+    vagas = tentar_busca(busca, rapidapi_key)
+    if vagas is None:
+        log(f"[busca] {busca['nome']}: nova tentativa em {ESPERA_NOVA_BUSCA}s")
+        time.sleep(ESPERA_NOVA_BUSCA)
+        vagas = tentar_busca(busca, rapidapi_key)
+    return vagas
+
+
+def tentar_busca(busca, rapidapi_key):
     try:
         resposta = requests.get(
             JSEARCH_URL,
@@ -366,6 +376,25 @@ def notificar(topico, vaga):
         log(f"[erro] ntfy: {type(erro).__name__} ({codigo})")
 
 
+def avisar_falha(topico, mensagem):
+    """Avisa no celular que algo falhou, com link para a execução no GitHub."""
+    cabecalhos = {"Title": cabecalho_utf8("Radar de Vagas: falha no robô"), "Tags": "warning"}
+    repositorio, execucao = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GITHUB_RUN_ID")
+    if repositorio and execucao:
+        cabecalhos["Click"] = f"https://github.com/{repositorio}/actions/runs/{execucao}"
+    try:
+        requests.post(
+            f"https://ntfy.sh/{topico}",
+            data=mensagem.encode("utf-8"),
+            headers=cabecalhos,
+            timeout=TIMEOUT_HTTP,
+        ).raise_for_status()
+        log("[ntfy] Aviso de falha enviado.")
+    except requests.RequestException as erro:
+        # O texto do erro traz a URL com o tópico; registra só o tipo.
+        log(f"[erro] ntfy: {type(erro).__name__}")
+
+
 # ---------------------------------------------------------------------------
 # Persistência
 # ---------------------------------------------------------------------------
@@ -402,10 +431,13 @@ def main():
     assinaturas = {assinatura(v["titulo"], v["empresa"], v["local"]) for v in vagas}
 
     resultados = []
+    problemas = []
     for indice, busca in enumerate(buscas_do_horario(agora())):
         if indice:
             time.sleep(PAUSA_JSEARCH)
         resultados.append(buscar(busca, segredos["RAPIDAPI_KEY"]))
+        if resultados[-1] is None:
+            problemas.append(f"A busca \"{busca['nome']}\" falhou duas vezes.")
     buscas_falharam = all(r is None for r in resultados)
 
     novas = []
@@ -476,10 +508,23 @@ def main():
         )
 
     log(f"[fim] {avaliadas} de {len(novas)} vagas avaliadas")
+    if avaliadas < len(novas):
+        problemas.append(
+            f"O Gemini não avaliou {len(novas) - avaliadas} de {len(novas)} vagas novas;"
+            " o robô tenta de novo se elas voltarem a aparecer na busca."
+        )
+    if problemas:
+        avisar_falha(segredos["NTFY_TOPIC"], "\n".join(problemas))
     if buscas_falharam or (novas and not avaliadas):
         return 1  # deixa a execução vermelha no GitHub, que avisa por e-mail
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as erro:
+        topico_ntfy = os.environ.get("NTFY_TOPIC", "").strip()
+        if topico_ntfy:
+            avisar_falha(topico_ntfy, f"O robô parou por um erro inesperado ({type(erro).__name__}).")
+        raise

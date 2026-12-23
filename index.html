@@ -48,22 +48,39 @@
 <body class="min-h-dvh bg-fundo font-sans text-slate-200 antialiased">
 
   <header class="sticky top-0 z-20 border-b border-slate-800/80 bg-fundo/80 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-    <div class="mx-auto flex h-16 max-w-2xl items-center gap-3 px-4">
+    <div class="mx-auto flex h-16 max-w-2xl items-center gap-3 px-4 max-[360px]:gap-2">
       <svg class="size-10 shrink-0" viewBox="0 0 40 40" fill="none" aria-hidden="true">
         <circle cx="20" cy="20" r="18" stroke="#06B6D4" stroke-width="2"/>
         <circle cx="20" cy="20" r="12.5" stroke="#06B6D4" stroke-opacity=".35" stroke-width="1.5"/>
         <path d="M22.5 7.5 12.5 22h6.2l-1.2 10.5L27.5 18h-6.200z" fill="#F59E0B" stroke="#090D16" stroke-width="1.5" stroke-linejoin="round"/>
       </svg>
       <div class="min-w-0 flex-1">
-        <h1 class="truncate text-lg font-extrabold leading-tight tracking-tight text-white">Radar de Vagas</h1>
-        <p id="atualizacao" class="truncate font-mono text-xs font-medium text-slate-400">Carregando…</p>
+        <h1 class="truncate text-lg max-[360px]:text-base font-extrabold leading-tight tracking-tight text-white">Radar de Vagas</h1>
+        <p id="atualizacao" class="truncate font-mono text-xs max-[360px]:text-[11px] max-[360px]:tracking-tighter font-medium text-slate-400">Carregando…</p>
       </div>
+      <button id="abrir-backup" type="button" aria-label="Backup das marcações" aria-haspopup="dialog"
+        class="-mr-3 grid size-12 shrink-0 place-items-center rounded-full text-slate-300 transition hover:bg-slate-800 active:scale-95 active:bg-slate-800">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+      </button>
       <button id="recarregar" type="button" aria-label="Recarregar vagas"
         class="grid size-12 shrink-0 place-items-center rounded-full text-slate-300 transition hover:bg-slate-800 active:scale-95 active:bg-slate-800">
         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>
       </button>
     </div>
   </header>
+
+  <dialog id="backup" aria-labelledby="backup-titulo"
+    class="mx-auto mb-0 mt-auto w-full max-w-2xl rounded-t-3xl border border-b-0 border-slate-800 bg-cartao p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-slate-200 backdrop:bg-black/60">
+    <h2 id="backup-titulo" class="text-lg font-bold text-white">Backup das marcações</h2>
+    <p id="backup-resumo" class="mt-1 text-sm font-medium text-slate-300"></p>
+    <p class="mt-3 text-sm leading-relaxed text-slate-400">O arquivo vai para os Downloads do celular. Guarde uma cópia no Drive ou em outro aparelho. Restaurar junta o arquivo com o que já está aqui, sem apagar nada.</p>
+    <div class="mt-5 grid gap-2 sm:grid-cols-2">
+      <button id="exportar" type="button" class="h-14 rounded-2xl bg-ciano px-4 text-base font-bold text-fundo transition hover:bg-cyan-400 active:scale-[.98] disabled:opacity-40">Salvar backup</button>
+      <button id="importar" type="button" class="h-14 rounded-2xl border border-slate-700 px-4 text-base font-bold text-white transition hover:border-ciano active:scale-[.98]">Restaurar backup</button>
+    </div>
+    <button id="fechar-backup" type="button" class="mt-2 h-12 w-full rounded-2xl text-sm font-semibold text-slate-300 transition hover:text-white">Fechar</button>
+    <input id="arquivo" type="file" accept=".json,application/json" class="hidden" aria-label="Arquivo de backup">
+  </dialog>
 
   <main class="mx-auto max-w-2xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4">
     <div id="resumo" class="grid grid-cols-3 gap-2" role="group" aria-label="Resumo"></div>
@@ -154,6 +171,66 @@
         : status === 'nova' ? 'De volta em Novas'
         : status === 'candidatada' ? 'Movida para Candidatadas' : 'Movida para Descartadas');
     }
+
+    // --- Backup das marcações -------------------------------------------------
+    const STATUS_SALVOS = ['candidatada', 'descartada'];
+    function exportarMarcacoes() {
+      const conteudo = { app: 'radar-vagas', versao: 1, exportado_em: new Date().toISOString(), marcacoes: memoria };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(conteudo, null, 2)], { type: 'application/json' }));
+      const a = criar('a');
+      a.href = url;
+      a.download = 'radar-vagas-backup-' + new Date().toLocaleDateString('sv-SE') + '.json';
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      $('backup').close();
+      avisar('Backup enviado para os Downloads');
+    }
+    // O arquivo pode ter sido alterado: só entra o que o painel sabe mostrar.
+    function limparMarcacao(id, m) {
+      if (id === '__proto__' || !STATUS_SALVOS.includes(m?.status)) return null;
+      if (m.status === 'descartada') return { status: m.status };
+      const v = m.vaga;
+      if (!v || String(v.id) !== id || !v.titulo) return null;
+      const vaga = { id, nota: Math.max(0, Math.min(100, Number(v.nota) || 0)) };
+      for (const campo of ['titulo', 'empresa', 'local', 'link', 'modelo', 'cidade', 'motivo_match', 'pontos_atencao', 'data_coleta']) {
+        vaga[campo] = typeof v[campo] === 'string' ? v[campo] : '';
+      }
+      vaga.palavras_chave_ats = Array.isArray(v.palavras_chave_ats) ? v.palavras_chave_ats.filter(p => typeof p === 'string') : [];
+      return { status: m.status, vaga };
+    }
+    async function importarMarcacoes(arquivo) {
+      let dados;
+      try { dados = JSON.parse(await arquivo.text()); } catch { /* tratado abaixo */ }
+      if (dados?.app !== 'radar-vagas' || !dados.marcacoes || typeof dados.marcacoes !== 'object') {
+        return avisar('Este arquivo não é um backup do Radar de Vagas');
+      }
+      const juntas = { ...memoria };
+      let novas = 0;
+      for (const [id, m] of Object.entries(dados.marcacoes)) {
+        const limpa = limparMarcacao(id, m);
+        // Em caso de conflito, vale a marcação que já está neste aparelho.
+        if (limpa && !Object.hasOwn(juntas, id)) { juntas[id] = limpa; novas++; }
+      }
+      if (novas) {
+        try { localStorage.setItem(CHAVE, JSON.stringify(juntas)); }
+        catch { return avisar('Não foi possível salvar neste navegador'); }
+        memoria = juntas;
+        desenhar();
+      }
+      avisar(!novas ? 'Nada novo para restaurar' : novas === 1 ? '1 marcação restaurada' : novas + ' marcações restauradas');
+    }
+    function abrirBackup() {
+      const conta = s => Object.values(memoria).filter(m => m.status === s).length;
+      const total = Object.keys(memoria).length;
+      $('backup-resumo').textContent = total
+        ? 'Neste aparelho: Candidatadas ' + conta('candidatada') + ' · Descartadas ' + conta('descartada')
+        : 'Ainda não há marcações neste aparelho.';
+      $('exportar').disabled = !total;
+      $('backup').showModal();
+    }
+
     function todasAsVagas() {
       const ids = new Set(vagas.map(v => v.id));
       const antigas = Object.values(memoria).map(m => m.vaga).filter(v => v && !ids.has(v.id));
@@ -407,6 +484,17 @@
     }
 
     $('busca').addEventListener('input', desenhar);
+    $('abrir-backup').addEventListener('click', abrirBackup);
+    $('fechar-backup').addEventListener('click', () => $('backup').close());
+    $('backup').addEventListener('click', e => { if (e.target === $('backup')) $('backup').close(); });
+    $('exportar').addEventListener('click', exportarMarcacoes);
+    $('importar').addEventListener('click', () => $('arquivo').click());
+    $('arquivo').addEventListener('change', async e => {
+      const [arquivo] = e.target.files;
+      $('backup').close();
+      if (arquivo) await importarMarcacoes(arquivo);
+      e.target.value = '';
+    });
     $('recarregar').addEventListener('click', async () => {
       const giro = $('recarregar').firstElementChild.classList;
       giro.add('animate-spin');

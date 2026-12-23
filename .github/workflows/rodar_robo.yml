@@ -75,7 +75,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.publicacao.outputs.page_url }}
+      url: ${{ steps.publicacao.outputs.page_url || steps.republicacao.outputs.page_url }}
     steps:
       - name: Baixar a versão mais recente
         uses: actions/checkout@v7
@@ -98,4 +98,28 @@ jobs:
 
       - name: Publicar
         id: publicacao
+        continue-on-error: true
+        timeout-minutes: 3
         uses: actions/deploy-pages@v5
+
+      # O GitHub às vezes ainda não enxerga o pacote recém-enviado.
+      - name: Esperar antes de publicar de novo
+        if: steps.publicacao.outcome == 'failure'
+        run: sleep 30
+
+      - name: Publicar de novo
+        id: republicacao
+        if: steps.publicacao.outcome == 'failure'
+        timeout-minutes: 3
+        uses: actions/deploy-pages@v5
+
+      - name: Avisar no celular que a publicação falhou
+        if: failure()
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          EXECUCAO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$NTFY_TOPIC" ]; then exit 0; fi
+          curl -sf --max-time 20 -o /dev/null -H "Title: Radar de Vagas: falha ao publicar" -H "Tags: warning" -H "Click: $EXECUCAO" \
+            -d "O painel não foi atualizado. As vagas estão salvas e entram na próxima publicação." \
+            "https://ntfy.sh/$NTFY_TOPIC" || echo "Não foi possível avisar no ntfy."
