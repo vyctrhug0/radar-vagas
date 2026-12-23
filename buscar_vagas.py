@@ -215,6 +215,7 @@ def extrair_vaga(bruta):
         "local": local or "Não informado",
         "remoto": bool(bruta.get("job_is_remote")),
         "link": bruta.get("job_apply_link") or bruta.get("job_google_link") or "",
+        "site": bruta.get("employer_website") or "",
         "descricao": (bruta.get("job_description") or "")[:MAX_DESCRICAO],
     }
 

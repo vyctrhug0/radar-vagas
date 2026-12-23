@@ -82,6 +82,14 @@
     <input id="arquivo" type="file" accept=".json,application/json" class="hidden" aria-label="Arquivo de backup">
   </dialog>
 
+  <dialog id="empresa" aria-labelledby="empresa-nome"
+    class="mx-auto mb-0 mt-auto w-full max-w-2xl rounded-t-3xl border border-b-0 border-slate-800 bg-cartao p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-slate-200 backdrop:bg-black/60">
+    <h2 id="empresa-nome" class="text-lg font-bold break-words text-white"></h2>
+    <p class="mt-1 text-sm leading-relaxed text-slate-400">Pesquise antes da entrevista. Confira se os resultados são mesmo desta empresa, porque pode haver outras com nome parecido.</p>
+    <ul id="empresa-links" class="mt-4 space-y-2"></ul>
+    <button id="fechar-empresa" type="button" class="mt-2 h-12 w-full rounded-2xl text-sm font-semibold text-slate-300 transition hover:text-white">Fechar</button>
+  </dialog>
+
   <main class="mx-auto max-w-2xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4">
     <div id="resumo" class="grid grid-cols-3 gap-2" role="group" aria-label="Resumo"></div>
 
@@ -194,7 +202,7 @@
       const v = m.vaga;
       if (!v || String(v.id) !== id || !v.titulo) return null;
       const vaga = { id, nota: Math.max(0, Math.min(100, Number(v.nota) || 0)) };
-      for (const campo of ['titulo', 'empresa', 'local', 'link', 'modelo', 'cidade', 'motivo_match', 'pontos_atencao', 'data_coleta']) {
+      for (const campo of ['titulo', 'empresa', 'local', 'link', 'modelo', 'cidade', 'motivo_match', 'pontos_atencao', 'data_coleta', 'site']) {
         vaga[campo] = typeof v[campo] === 'string' ? v[campo] : '';
       }
       vaga.palavras_chave_ats = Array.isArray(v.palavras_chave_ats) ? v.palavras_chave_ats.filter(p => typeof p === 'string') : [];
@@ -302,6 +310,35 @@
       avisar(mensagem);
     }
 
+    // --- Sobre a empresa ------------------------------------------------------
+    const SEM_EMPRESA = /^$|nao informad|confidencial/;
+    function abrirEmpresa(v) {
+      const nome = '"' + v.empresa.replace(/"/g, '') + '"';
+      const google = termos => 'https://www.google.com/search?q=' + encodeURIComponent(termos);
+      const opcoes = [
+        ['O que a empresa faz', 'Site, setor, tamanho e endereço', google(nome + ' empresa')],
+        ['LinkedIn', 'Página oficial e quem trabalha lá', google(nome + ' site:linkedin.com/company')],
+        ['Avaliações de funcionários', 'Ambiente, salários e benefícios', google(nome + ' avaliações funcionários (site:glassdoor.com.br OR site:indeed.com)')],
+        ['Perguntas de entrevista', 'Relatos de quem já passou pelo processo', google(nome + ' entrevista perguntas processo seletivo')],
+        ['Notícias recentes', 'Obras, contratos e mudanças', 'https://news.google.com/search?hl=pt-BR&gl=BR&ceid=BR:pt-419&q=' + encodeURIComponent(nome)]
+      ];
+      if (/^https?:\/\//i.test(v.site || '')) opcoes.unshift(['Site oficial', v.site.replace(/^https?:\/\/(www\.)?|\/$/gi, ''), v.site]);
+      $('empresa-nome').textContent = v.empresa;
+      $('empresa-links').replaceChildren(...opcoes.map(([titulo, detalhe, url]) => {
+        const a = criar('a', 'flex min-h-14 items-center gap-3 rounded-2xl border border-slate-800 px-4 py-2.5 transition hover:border-ciano active:bg-ciano/10');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        const texto = criar('span', 'min-w-0 flex-1');
+        texto.append(criar('span', 'block text-sm font-semibold text-white', titulo), criar('span', 'block truncate text-xs text-slate-400', detalhe));
+        a.append(texto, icone('externo', 'size-4 text-cyan-300'));
+        const li = criar('li');
+        li.append(a);
+        return li;
+      }));
+      $('empresa').showModal();
+    }
+
     // --- Cartão da vaga -------------------------------------------------------
     function corDaNota(nota) {
       if (nota >= 80) return 'text-esmeralda';
@@ -377,10 +414,16 @@
         palavras.forEach(p => chips.append(botao(
           'min-h-9 rounded-full border border-slate-700 px-3 py-1 text-left text-xs font-medium text-slate-300 transition hover:border-ciano hover:text-white active:scale-95 active:bg-ciano/20',
           () => copiar(p, 'Copiado: ' + p), p)));
-        el.append(chips, botao(
-          'mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl px-1 text-sm font-semibold text-cyan-300 transition hover:text-white active:scale-[.98]',
-          () => copiar(palavras.join(', '), 'Copiado para o currículo!'), icone('copiar', 'size-4'), 'Copiar termos ATS'));
+        el.append(chips);
       }
+
+      const atalhos = criar('div', 'mt-2 flex flex-wrap gap-x-5');
+      const atalho = (nomeIcone, texto, aoClicar) => atalhos.append(botao(
+        'inline-flex min-h-11 items-center gap-2 rounded-xl px-1 text-sm font-semibold text-cyan-300 transition hover:text-white active:scale-[.98]',
+        aoClicar, icone(nomeIcone, 'size-4'), texto));
+      if (palavras.length) atalho('copiar', 'Copiar termos ATS', () => copiar(palavras.join(', '), 'Copiado para o currículo!'));
+      if (!SEM_EMPRESA.test(semAcento(v.empresa).trim())) atalho('empresa', 'Conhecer a empresa', () => abrirEmpresa(v));
+      el.append(atalhos);
 
       const acoes = criar('div', 'mt-3 flex justify-end gap-2');
       if (/^https?:\/\//i.test(v.link || '')) {
@@ -487,6 +530,8 @@
     $('abrir-backup').addEventListener('click', abrirBackup);
     $('fechar-backup').addEventListener('click', () => $('backup').close());
     $('backup').addEventListener('click', e => { if (e.target === $('backup')) $('backup').close(); });
+    $('fechar-empresa').addEventListener('click', () => $('empresa').close());
+    $('empresa').addEventListener('click', e => { if (e.target === $('empresa')) $('empresa').close(); });
     $('exportar').addEventListener('click', exportarMarcacoes);
     $('importar').addEventListener('click', () => $('arquivo').click());
     $('arquivo').addEventListener('change', async e => {
