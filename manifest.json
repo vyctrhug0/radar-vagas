@@ -1,0 +1,21 @@
+{
+  "id": "/radar-vagas/",
+  "name": "Radar de Vagas",
+  "short_name": "Vagas",
+  "description": "Painel de vagas de emprego avaliadas por compatibilidade com o perfil.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "/radar-vagas/",
+  "scope": "/radar-vagas/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0f172a",
+  "background_color": "#0f172a",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "/radar-vagas/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/radar-vagas/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/radar-vagas/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/radar-vagas/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
