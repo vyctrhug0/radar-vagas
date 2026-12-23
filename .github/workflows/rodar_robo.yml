@@ -8,7 +8,7 @@ on:
   push:
     # Editar o painel só republica o site; não gasta cota de busca.
     branches: [main]
-    paths: ['index.html', 'manifest.json', 'sw.js', 'icon-*.png']
+    paths: ['index.html', 'manifest.json', 'sw.js', 'icon-*.png', 'vagas_aprovadas.json']
 
 concurrency:
   group: robo-de-vagas

@@ -237,10 +237,16 @@ Responda somente com JSON neste formato:
 - modelo: "Remoto", "Presencial" ou "Híbrido". Se a descrição contradisser a marcação
   do site, vale a descrição. Remoto só se for 100% remoto.
 - cidade: no formato "Cidade/UF". Para vaga remota sem cidade, use "Brasil".
-- motivo_match: até 2 frases, em português, sem citar o nome do candidato.
+- motivo_match: até 2 frases, em português, resumindo a vaga: função, principais
+  atividades, ferramentas pedidas e modelo de trabalho.
 - palavras_chave_ats: de 5 a 10 termos que aparecem na vaga e que o candidato
   realmente possui, com a mesma grafia da vaga.
-- pontos_atencao: requisitos que faltam ou riscos, em 1 frase. Vazio se não houver.
+- pontos_atencao: exigências ou restrições da própria vaga que merecem atenção (tempo de
+  experiência, formação, registro, viagens, residência), em 1 frase. Vazio se não houver.
+
+motivo_match e pontos_atencao serão públicos. Descreva neles somente a vaga: não cite nem
+deixe deduzir nada do perfil (experiência, formação, cidade onde mora, requisitos que
+possui ou que faltam), não explique a nota e não use as palavras "candidato" e "perfil".
 """
 
 
@@ -252,6 +258,16 @@ def fora_de_alagoas(modelo, cidade):
     return bool(ufs) and "AL" not in ufs
 
 
+def so_sobre_a_vaga(texto):
+    """Trava extra: o painel é público, então tira frases que falem do candidato."""
+    frases = re.split(r"(?<=[.!?])\s+", str(texto or "").strip())
+    return " ".join(
+        f for f in frases
+        if not re.search(r"candidat|perfil|profissional (ja )?(possui|tem|reside)|aderencia|"
+                         r"alinha|compativel com|regra eliminatoria", normalizar(f))
+    )
+
+
 def validar_avaliacao(texto):
     dados = json.loads(texto)
     modelo = dados["modelo"]
@@ -261,11 +277,11 @@ def validar_avaliacao(texto):
         "nota": max(0, min(100, int(dados["nota"]))),
         "modelo": modelo,
         "cidade": str(dados.get("cidade") or "Não informada").strip(),
-        "motivo_match": str(dados.get("motivo_match") or "").strip(),
+        "motivo_match": so_sobre_a_vaga(dados.get("motivo_match")),
         "palavras_chave_ats": [
             str(p).strip() for p in dados.get("palavras_chave_ats") or [] if str(p).strip()
         ],
-        "pontos_atencao": str(dados.get("pontos_atencao") or "").strip(),
+        "pontos_atencao": so_sobre_a_vaga(dados.get("pontos_atencao")),
     }
     if fora_de_alagoas(avaliacao["modelo"], avaliacao["cidade"]):
         avaliacao["nota"] = 0
