@@ -90,6 +90,18 @@
     <button id="fechar-empresa" type="button" class="mt-2 h-12 w-full rounded-2xl text-sm font-semibold text-slate-300 transition hover:text-white">Fechar</button>
   </dialog>
 
+  <dialog id="roteiro" aria-labelledby="roteiro-titulo"
+    class="mx-auto mb-0 mt-auto max-h-[88dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-3xl border border-b-0 border-slate-800 bg-cartao p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-slate-200 backdrop:bg-black/60">
+    <h2 id="roteiro-titulo" tabindex="-1" autofocus class="text-lg font-bold text-white outline-none">Preparar entrevista</h2>
+    <p id="roteiro-vaga" class="mt-1 text-sm font-medium break-words text-slate-300"></p>
+    <p class="mt-2 text-sm leading-relaxed text-slate-400">Gerado por IA a partir do anúncio. Use como ponto de partida e confira os detalhes na vaga.</p>
+    <div id="roteiro-conteudo"></div>
+    <div class="mt-6 grid gap-2 sm:grid-cols-2">
+      <button id="copiar-roteiro" type="button" class="h-14 rounded-2xl bg-ciano px-4 text-base font-bold text-fundo transition hover:bg-cyan-400 active:scale-[.98]">Copiar roteiro</button>
+      <button id="fechar-roteiro" type="button" class="h-14 rounded-2xl border border-slate-700 px-4 text-base font-bold text-white transition hover:border-ciano active:scale-[.98]">Fechar</button>
+    </div>
+  </dialog>
+
   <main class="mx-auto max-w-2xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-4">
     <div id="resumo" class="grid grid-cols-3 gap-2" role="group" aria-label="Resumo"></div>
 
@@ -143,6 +155,7 @@
       voltar: ['M9 14 4 9l5-5', 'M4 9h10a6 6 0 0 1 0 12h-3'],
       externo: ['M14 4h6v6', 'M20 4l-9 9', 'M18 14v6H4V6h6'],
       copiar: ['M9 9h11v11H9z', 'M15 9V4H4v11h5'],
+      conversa: ['M4 5h16v11H10l-5 4v-4H4z', 'M8 9h8', 'M8 12h5'],
       empresa: ['M5 21V4h9v17', 'M14 9h5v12', 'M3 21h18', 'M8 8h3', 'M8 12h3', 'M8 16h3'],
       cidade: ['M12 21s7-6 7-11.500a7 7 0 0 0-14 0C5 15 12 21 12 21', 'M12 7.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4'],
       Remoto: ['M3 11 12 4l9 7', 'M5 10v10h14V10', 'M10 20v-5h4v5'],
@@ -205,6 +218,8 @@
       for (const campo of ['titulo', 'empresa', 'local', 'link', 'modelo', 'cidade', 'motivo_match', 'pontos_atencao', 'data_coleta', 'site']) {
         vaga[campo] = typeof v[campo] === 'string' ? v[campo] : '';
       }
+      const roteiro = limparRoteiro(v.roteiro);
+      if (roteiro) vaga.roteiro = roteiro;
       vaga.palavras_chave_ats = Array.isArray(v.palavras_chave_ats) ? v.palavras_chave_ats.filter(p => typeof p === 'string') : [];
       return { status: m.status, vaga };
     }
@@ -237,6 +252,17 @@
         : 'Ainda não há marcações neste aparelho.';
       $('exportar').disabled = !total;
       $('backup').showModal();
+    }
+
+    // A cópia da candidatada recebe o que o robô completou depois (ex.: roteiro).
+    function atualizarCopias() {
+      let mudou = false;
+      for (const v of vagas) {
+        const m = memoria[v.id];
+        if (m?.status === 'candidatada' && JSON.stringify(m.vaga) !== JSON.stringify(v)) { m.vaga = v; mudou = true; }
+      }
+      if (!mudou) return;
+      try { localStorage.setItem(CHAVE, JSON.stringify(memoria)); } catch { /* a tela já mostra a versão nova */ }
     }
 
     function todasAsVagas() {
@@ -339,6 +365,46 @@
       $('empresa').showModal();
     }
 
+    // --- Roteiro de entrevista --------------------------------------------------
+    function limparRoteiro(r) {
+      const textos = lista => (Array.isArray(lista) ? lista : []).filter(t => typeof t === 'string' && t);
+      const limpo = {
+        temas: textos(r?.temas),
+        perguntas_provaveis: (Array.isArray(r?.perguntas_provaveis) ? r.perguntas_provaveis : [])
+          .filter(p => typeof p?.pergunta === 'string' && p.pergunta)
+          .map(p => ({ pergunta: p.pergunta, dica: typeof p.dica === 'string' ? p.dica : '' })),
+        perguntas_empresa: textos(r?.perguntas_empresa)
+      };
+      return Object.values(limpo).some(l => l.length) ? limpo : null;
+    }
+    let textoRoteiro = '';
+    function abrirRoteiro(v, r) {
+      const secoes = [
+        ['O que revisar', r.temas.map(t => ({ texto: t }))],
+        ['Perguntas prováveis', r.perguntas_provaveis.map(p => ({ texto: p.pergunta, dica: p.dica }))],
+        ['O que perguntar à empresa', r.perguntas_empresa.map(t => ({ texto: t }))]
+      ].filter(([, itens]) => itens.length);
+      $('roteiro-vaga').textContent = [v.titulo, v.empresa].filter(Boolean).join(' · ');
+      $('roteiro-conteudo').replaceChildren(...secoes.map(([titulo, itens]) => {
+        const secao = criar('section', 'mt-6');
+        const lista = criar('ol', 'mt-3 space-y-3');
+        itens.forEach((item, i) => {
+          const li = criar('li', 'flex gap-3');
+          const corpo = criar('div', 'min-w-0 flex-1');
+          corpo.append(criar('p', 'text-sm leading-relaxed break-words text-slate-100', item.texto));
+          if (item.dica) corpo.append(criar('p', 'mt-1 text-sm leading-relaxed break-words text-slate-400', item.dica));
+          li.append(criar('span', 'w-5 shrink-0 pt-0.5 text-right font-mono text-sm font-bold text-ciano', i + 1), corpo);
+          lista.append(li);
+        });
+        secao.append(criar('h3', 'text-base font-bold text-white', titulo), lista);
+        return secao;
+      }));
+      textoRoteiro = [$('roteiro-vaga').textContent, ...secoes.map(([titulo, itens]) =>
+        titulo + '\n' + itens.map((item, i) => (i + 1) + '. ' + item.texto + (item.dica ? '\n   ' + item.dica : '')).join('\n'))].join('\n\n');
+      $('roteiro').showModal();
+      $('roteiro').scrollTop = 0;
+    }
+
     // --- Cartão da vaga -------------------------------------------------------
     function corDaNota(nota) {
       if (nota >= 80) return 'text-esmeralda';
@@ -423,6 +489,8 @@
         aoClicar, icone(nomeIcone, 'size-4'), texto));
       if (palavras.length) atalho('copiar', 'Copiar termos ATS', () => copiar(palavras.join(', '), 'Copiado para o currículo!'));
       if (!SEM_EMPRESA.test(semAcento(v.empresa).trim())) atalho('empresa', 'Conhecer a empresa', () => abrirEmpresa(v));
+      const roteiro = limparRoteiro(v.roteiro);
+      if (roteiro) atalho('conversa', 'Preparar entrevista', () => abrirRoteiro(v, roteiro));
       el.append(atalhos);
 
       const acoes = criar('div', 'mt-3 flex justify-end gap-2');
@@ -513,6 +581,7 @@
           if (!r.ok) throw new Error('HTTP ' + r.status);
           const dados = await r.json();
           vagas = dados.vagas || [];
+          atualizarCopias();
           erroCarga = '';
           $('atualizacao').textContent = 'Atualizado ' + dataHora(dados.ultima_atualizacao);
         }
@@ -532,6 +601,12 @@
     $('backup').addEventListener('click', e => { if (e.target === $('backup')) $('backup').close(); });
     $('fechar-empresa').addEventListener('click', () => $('empresa').close());
     $('empresa').addEventListener('click', e => { if (e.target === $('empresa')) $('empresa').close(); });
+    $('fechar-roteiro').addEventListener('click', () => $('roteiro').close());
+    $('roteiro').addEventListener('click', e => { if (e.target === $('roteiro')) $('roteiro').close(); });
+    $('copiar-roteiro').addEventListener('click', async () => {
+      $('roteiro').close();
+      await copiar(textoRoteiro, 'Roteiro copiado');
+    });
     $('exportar').addEventListener('click', exportarMarcacoes);
     $('importar').addEventListener('click', () => $('arquivo').click());
     $('arquivo').addEventListener('change', async e => {

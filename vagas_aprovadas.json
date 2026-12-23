@@ -21,7 +21,39 @@
         "organização"
       ],
       "pontos_atencao": "Exige experiência prévia como programador de manutenção industrial e conhecimentos em eletroeletrônica e mecânica.",
-      "data_coleta": "2026-12-23T02:49:58+00:00"
+      "data_coleta": "2026-12-23T02:49:58+00:00",
+      "roteiro": {
+        "temas": [
+          "Eletroeletrônica: Conceitos básicos e comandos elétricos industriais.",
+          "Mecânica: Noções de sistemas mecânicos aplicados à manutenção.",
+          "Planejamento: Rotinas de programação e controle da manutenção.",
+          "Indicadores: Métricas de desempenho para manutenção industrial.",
+          "Ferramentas: Uso prático do Pacote Office na gestão de dados."
+        ],
+        "perguntas_provaveis": [
+          {
+            "pergunta": "Como você organiza a programação semanal das ordens de serviço?",
+            "dica": "Mostre método, foco em prioridades e uso de ferramentas de planejamento."
+          },
+          {
+            "pergunta": "Quais indicadores de manutenção você costuma acompanhar no dia a dia?",
+            "dica": "Cite métricas comuns como disponibilidade, MTBF e MTTR."
+          },
+          {
+            "pergunta": "Como você lida com falhas imprevistas que afetam a programação?",
+            "dica": "Destaque a capacidade de reagir com rapidez, organização e proatividade."
+          },
+          {
+            "pergunta": "Qual é a sua experiência com manutenção eletroeletrônica e mecânica?",
+            "dica": "Relate exemplos práticos de atuação conjunta nas duas áreas."
+          }
+        ],
+        "perguntas_empresa": [
+          "Quais são os principais softwares de gestão de manutenção utilizados pela empresa?",
+          "Como é feita a integração entre a equipe de planejamento e a equipe de campo?",
+          "Quais são os principais indicadores de sucesso para esta posição de programador?"
+        ]
+      }
     },
     {
       "id": "VDlDTVhQN001bjVUOFhiNkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXbEZwVW5VM1ZERTRWRGMzWDJWek1VTldWMFpKYTNaT1kxbENXVU55TFV4blkweFJTbWt3ZHpGb1pVRnhTa3BHTmpJd1JEUlNRVWR5TVVkc2VrZDBkR3hPUlY4NFVtTlJhR294ZEhWRFJWZGxPV2hNY0ZOcVkwSk9VVWROWWs5ak9VRnNXRmRsUW1adVJFRjFaRGMzZVZsWFEwMW9Sbmx4TFdwaVVsRlBUemxvUkVJNVpqVVNGM3A2V1hKaE5TMUhTVFp5VVRGelVWQnlUME5ZTFZGM0dpSkJTRTR3UlRkSFRHTTJibWRzTWpKamJUZE1VM1IwTTNkaWJUUXlSRXRoVUZWQjo2ZTY5YzY5Yg",
@@ -42,7 +74,39 @@
         "Pacote Office"
       ],
       "pontos_atencao": "Voltado a estudantes de graduações como Geografia ou Agronomia.",
-      "data_coleta": "2026-12-23T02:50:52+00:00"
+      "data_coleta": "2026-12-23T02:50:52+00:00",
+      "roteiro": {
+        "temas": [
+          "QGIS: Revisar ferramentas de geoprocessamento e edição vetorial.",
+          "Dados geoespaciais: Praticar manipulação de formatos raster e vetoriais.",
+          "Mapas temáticos: Estudar técnicas de cartografia e simbolização.",
+          "Relatórios técnicos: Revisar estruturação de dados espaciais em documentos.",
+          "Pacote Office: Praticar planilhas e edição de textos corporativos."
+        ],
+        "perguntas_provaveis": [
+          {
+            "pergunta": "Qual é a sua experiência prática com o software QGIS?",
+            "dica": "A resposta precisa mostrar domínio em ferramentas básicas e intermediárias de geoprocessamento."
+          },
+          {
+            "pergunta": "Como você manipula e organiza dados geoespaciais no seu dia a dia acadêmico?",
+            "dica": "A resposta deve demonstrar organização e clareza nos fluxos de trabalho com arquivos espaciais."
+          },
+          {
+            "pergunta": "Você já elaborou mapas temáticos e relatórios técnicos?",
+            "dica": "Mostre exemplos concretos de produtos cartográficos que você já desenvolveu."
+          },
+          {
+            "pergunta": "Como você lida com demandas remotas e organização de prazos?",
+            "dica": "Destaque sua autonomia, disciplina e facilidade com ferramentas de comunicação digital."
+          }
+        ],
+        "perguntas_empresa": [
+          "Quais são as principais demandas de geoprocessamento e cartografia para esta vaga de estágio?",
+          "Quais ferramentas e formatos de dados geoespaciais são mais utilizados na rotina da empresa?",
+          "Como é estruturado o suporte e a supervisão para o estagiário no modelo remoto?"
+        ]
+      }
     }
   ]
 }
