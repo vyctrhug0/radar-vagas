@@ -40,6 +40,7 @@ MAX_HISTORICO = 500
 DIAS_VALIDADE = 21
 MAX_DESCRICAO = 4000
 TIMEOUT_HTTP = 20          # segundos
+TIMEOUT_JSEARCH = 60       # segundos; o JSearch às vezes passa de 20
 TIMEOUT_GEMINI = 60        # segundos
 PAUSA_GEMINI = 6           # segundos entre chamadas (~10 por minuto)
 ESPERAS_RETRY = [15, 45]   # segundos de espera após erro temporário do Gemini
@@ -160,7 +161,7 @@ def buscar(busca, rapidapi_key):
             JSEARCH_URL,
             headers={"X-RapidAPI-Key": rapidapi_key, "X-RapidAPI-Host": JSEARCH_HOST},
             params=busca["params"],
-            timeout=TIMEOUT_HTTP,
+            timeout=TIMEOUT_JSEARCH,
         )
         restante = resposta.headers.get("x-ratelimit-requests-remaining")
         if restante:
@@ -435,7 +436,10 @@ def main():
             falhas_seguidas = 0
             avaliadas += 1
             historico.append(vaga["id"])
-            log(f"[nota {avaliacao['nota']:>3}] {vaga['titulo']} | {vaga['empresa']}")
+            log(
+                f"[nota {avaliacao['nota']:>3}] {vaga['titulo']} | {vaga['empresa']}"
+                f" | {avaliacao['modelo']}, {avaliacao['cidade']} | {avaliacao['motivo_match']}"
+            )
 
             if avaliacao["nota"] >= NOTA_SALVAR:
                 registro = {k: v for k, v in vaga.items() if k not in ("descricao", "remoto")}
