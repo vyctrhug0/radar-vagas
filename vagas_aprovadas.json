@@ -1,4 +1,48 @@
 {
-  "ultima_atualizacao": "2026-12-23T02:48:25+00:00",
-  "vagas": []
+  "ultima_atualizacao": "2026-12-23T02:51:00+00:00",
+  "vagas": [
+    {
+      "id": "eVhDSFZTX3ZsOFlFdXhRNkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXa3R5VDBORVRsWTFhemQ0WDNsb00ycDBlV2h5UW5sTGFWVmlaRWM1WXkxeVNUZHFVV3hpUTJsbVVFWnpYMjgxUkZNNVp6UnNhR0prZW5WVk4xbFBWbXh3VURFM1JXcG1TRGQwVnpKYU9HbG5YMkV0TkhndFNrcG5hMDkxWjA5S1ZuaGFYMVZSZUdGc2JrNXdZMGs0ZFhscFltRnBla2hUTjFWd1JXcHFWbkE1YVVWUFprOFNGM2w2V1hKaE5tMWtTM05IZW1oaVNWQTJjRTlQYTBGVkdpSkJTRTR3UlRkSWVqSXpWRXMyWDNabFVtdHZaMjlVUjFsVGNVeHlNVGsyVEZabjoxMWI2ODExYQ",
+      "titulo": "Programador de Manutenção",
+      "empresa": "Pianura Participações S.A",
+      "local": "Maceió, AL",
+      "link": "https://br.jobrapido.com/jobpreview/9027886446832254976",
+      "nota": 75,
+      "modelo": "Presencial",
+      "cidade": "Maceió/AL",
+      "motivo_match": "Vaga presencial em Maceió para programador de manutenção.",
+      "palavras_chave_ats": [
+        "Ensino Técnico completo",
+        "Pacote Office",
+        "planejamento",
+        "manutenção",
+        "indicadores",
+        "proatividade",
+        "organização"
+      ],
+      "pontos_atencao": "Exige experiência prévia como programador de manutenção industrial e conhecimentos em eletroeletrônica e mecânica.",
+      "data_coleta": "2026-12-23T02:49:58+00:00"
+    },
+    {
+      "id": "VDlDTVhQN001bjVUOFhiNkFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXbEZwVW5VM1ZERTRWRGMzWDJWek1VTldWMFpKYTNaT1kxbENXVU55TFV4blkweFJTbWt3ZHpGb1pVRnhTa3BHTmpJd1JEUlNRVWR5TVVkc2VrZDBkR3hPUlY4NFVtTlJhR294ZEhWRFJWZGxPV2hNY0ZOcVkwSk9VVWROWWs5ak9VRnNXRmRsUW1adVJFRjFaRGMzZVZsWFEwMW9Sbmx4TFdwaVVsRlBUemxvUkVJNVpqVVNGM3A2V1hKaE5TMUhTVFp5VVRGelVWQnlUME5ZTFZGM0dpSkJTRTR3UlRkSFRHTTJibWRzTWpKamJUZE1VM1IwTTNkaWJUUXlSRXRoVUZWQjo2ZTY5YzY5Yg",
+      "titulo": "Estágio em Geoprocessamento",
+      "empresa": "Agroconsult",
+      "local": "Qualquer lugar",
+      "link": "https://bebee.com/br/jobs/estagio-em-geoprocessamento-agroconsult-florianopolis-santa-catarina--t7xk-945740393",
+      "nota": 70,
+      "modelo": "Remoto",
+      "cidade": "Brasil",
+      "motivo_match": "Estágio remoto em geoprocessamento, com uso de QGIS e manipulação de dados geoespaciais.",
+      "palavras_chave_ats": [
+        "QGIS",
+        "Geoprocessamento",
+        "dados geoespaciais",
+        "relatórios técnicos",
+        "mapas temáticos",
+        "Pacote Office"
+      ],
+      "pontos_atencao": "Voltado a estudantes de graduações como Geografia ou Agronomia.",
+      "data_coleta": "2026-12-23T02:50:52+00:00"
+    }
+  ]
 }
