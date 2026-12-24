@@ -1,4 +1,4 @@
-"""Busca vagas (JSearch), avalia com Gemini, notifica via ntfy e salva para o painel.
+"""Busca vagas (JSearch, Gupy e Braskem), avalia com Gemini, notifica via ntfy e salva para o painel.
 
 Executado pelo GitHub Actions (.github/workflows/rodar_robo.yml).
 Variáveis de ambiente obrigatórias: GEMINI_API_KEY, RAPIDAPI_KEY, NTFY_TOPIC.
@@ -20,6 +20,8 @@ import requests
 from google import genai
 from google.genai import types
 
+from fontes_alagoas import buscar_fontes
+
 # ---------------------------------------------------------------------------
 # Configuração
 # ---------------------------------------------------------------------------
@@ -36,7 +38,8 @@ MODELOS_GEMINI = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
 
 NOTA_NOTIFICAR = 75
 NOTA_SALVAR = 60
-MAX_HISTORICO = 500
+MAX_HISTORICO = 2000       # vagas das empresas ficam abertas por semanas
+MAX_FONTES_POR_EXECUCAO = 25  # o excedente entra nas próximas execuções
 DIAS_VALIDADE = 21
 MAX_DESCRICAO = 4000
 TIMEOUT_HTTP = 20          # segundos
@@ -526,14 +529,22 @@ def main():
         if resultados[-1] is None:
             problemas.append(f"A busca \"{busca['nome']}\" falhou duas vezes.")
     buscas_falharam = all(r is None for r in resultados)
+    das_empresas, falhas_empresas = buscar_fontes(log)
+    problemas += falhas_empresas
 
     novas = []
     antigas = 0
+    candidatas = []
     for bruta in (v for r in resultados if r for v in r):
         if publicada_ha_muito_tempo(bruta):
             antigas += 1
             continue
-        vaga = extrair_vaga(bruta)
+        candidatas.append(extrair_vaga(bruta))
+    do_jsearch = len(candidatas)
+    candidatas += [{**v, "descricao": v["descricao"][:MAX_DESCRICAO]} for v in das_empresas]
+
+    das_fontes = 0
+    for posicao, vaga in enumerate(candidatas):
         if vaga["id"] in ids_vistos:
             continue
         ids_vistos.add(vaga["id"])
@@ -541,6 +552,10 @@ def main():
         if chave in assinaturas:
             historico.append(vaga["id"])
             continue
+        if posicao >= do_jsearch:
+            if das_fontes >= MAX_FONTES_POR_EXECUCAO:
+                continue
+            das_fontes += 1
         assinaturas.add(chave)
         novas.append(vaga)
     log(f"[data] {antigas} anúncios com mais de {MAX_DIAS_PUBLICACAO} dias ignorados")
