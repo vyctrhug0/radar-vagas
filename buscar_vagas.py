@@ -163,8 +163,11 @@ def normalizar(texto):
 
 
 def assinatura(titulo, empresa, local):
-    """Identifica a mesma vaga republicada com outro job_id."""
-    return "|".join(normalizar(parte) for parte in (titulo, empresa, local))
+    """Identifica a mesma vaga republicada com outro id ou vinda de outra fonte."""
+    # Cada fonte escreve de um jeito: "Pilar, AL" ou "Pilar/AL"; "VINCI Energies e suas marcas...".
+    cidade = re.split(r"[,/]| - ", str(local or ""))[0]
+    empresa = re.split(r" e suas marcas", normalizar(empresa))[0]
+    return "|".join(normalizar(parte) for parte in (titulo, empresa, cidade))
 
 
 def ler_perfil():
