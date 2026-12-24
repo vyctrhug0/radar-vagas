@@ -146,7 +146,7 @@
         class="mt-2 h-12 w-full rounded-2xl border border-slate-700 bg-fundo px-4 font-mono text-base text-white outline-none placeholder:text-slate-400 focus:border-ciano">
       <button id="cv-salvar" type="button" class="mt-5 h-14 w-full rounded-2xl bg-ciano px-4 text-base font-bold text-fundo transition hover:bg-cyan-400 active:scale-[.98] disabled:opacity-40">Salvar e gerar</button>
       <p id="cv-falta" role="status" class="mt-2 text-center text-sm text-amber-300"></p>
-      <button id="cv-apagar" type="button" class="mt-2 h-12 w-full rounded-2xl text-sm font-semibold text-rose-300 transition hover:text-white">Apagar currículo e chave deste aparelho</button>
+      <button id="cv-apagar" type="button" class="mt-2 h-12 w-full rounded-2xl text-sm font-semibold text-rose-300 transition hover:text-white">Apagar currículos e chave deste aparelho</button>
     </div>
 
     <div id="cv-gerando" hidden role="status" class="py-12 text-center">
@@ -299,6 +299,7 @@
       const nova = { ...memoria };
       delete nova[v.id];
       if (!gravarMemoria(nova)) return;
+      if (cv.prontos.delete(v.id)) guardarProntos();
       desenhar();
       avisar('Vaga excluída');
     }
@@ -524,7 +525,19 @@
 
     // --- Currículo por vaga (a lógica fica em curriculo.js) ----------------------
     const CHAVE_CV = 'radar-vagas-curriculo';
-    const cv = { vaga: null, base: null, chave: '', atual: null, prontos: new Map(), pedido: 0 };
+    const cv = { vaga: null, base: null, chave: '', atual: null, prontos: lerProntos(), pedido: 0 };
+    // Currículo de cada vaga: { [id]: { curriculo, em } }. Tem nome e contatos, então fica só
+    // neste aparelho e não entra no backup das marcações.
+    function lerProntos() {
+      try {
+        const salvos = Object.entries(JSON.parse(localStorage.getItem('radar-vagas-curriculos')) || {});
+        return new Map(salvos.filter(([, p]) => typeof p?.curriculo?.resumo === 'string' && Array.isArray(p.curriculo.experiencias)));
+      } catch { return new Map(); }
+    }
+    function guardarProntos() {
+      try { localStorage.setItem('radar-vagas-curriculos', JSON.stringify(Object.fromEntries(cv.prontos))); }
+      catch { avisar('Não foi possível salvar o currículo neste aparelho'); }
+    }
     function lerCv() {
       try {
         const salvo = JSON.parse(localStorage.getItem(CHAVE_CV)) || {};
@@ -547,7 +560,7 @@
       $('cv-base-estado').textContent = cv.base ? 'Carregado: ' + cv.base.nome : 'Nenhum arquivo escolhido.';
       $('cv-chave').value = cv.chave;
       avisarFalta();
-      $('cv-apagar').hidden = !localStorage.getItem(CHAVE_CV);
+      $('cv-apagar').hidden = !localStorage.getItem(CHAVE_CV) && !cv.prontos.size;
       etapaCv('cv-config');
     }
     function abrirCurriculo(v) {
@@ -555,8 +568,15 @@
       lerCv();
       $('curriculo-vaga').textContent = [v.titulo, v.empresa].filter(Boolean).join(' · ');
       $('curriculo').showModal();
+      // O já salvo abre mesmo sem chave ou internet.
+      if (cv.prontos.has(v.id)) mostrarCv(cv.prontos.get(v.id));
+      else if (!cv.base || !cv.chave) configurarCv();
+      else gerarCv();
+    }
+    function refazerCv() {
+      const salvo = cv.prontos.get(cv.vaga.id);
+      if (salvo && !confirm('Gerar outra versão substitui o currículo salvo desta vaga, inclusive suas edições. Continuar?')) return mostrarCv(salvo);
       if (!cv.base || !cv.chave) configurarCv();
-      else if (cv.prontos.has(v.id)) mostrarCv(cv.prontos.get(v.id));
       else gerarCv();
     }
     async function gerarCv() {
@@ -565,20 +585,23 @@
       try {
         const pronto = await Curriculo.gerar(cv.base, v, cv.chave);
         if (pedido !== cv.pedido) return;  // outra vaga foi aberta ou a janela foi fechada
-        cv.prontos.set(v.id, pronto);
-        mostrarCv(pronto);
+        const salvo = { curriculo: pronto, em: new Date().toISOString() };
+        cv.prontos.set(v.id, salvo);
+        guardarProntos();
+        desenhar();
+        mostrarCv(salvo);
       } catch (e) {
         if (pedido !== cv.pedido) return;
         $('cv-erro-texto').textContent = e.message;
         etapaCv('cv-erro');
       }
     }
-    function mostrarCv(c) {
+    function mostrarCv({ curriculo: c, em }) {
       cv.atual = c;
       $('cv-resumo').value = c.resumo;
-      $('cv-resumo-nota').textContent = c.resumoOriginal
+      $('cv-resumo-nota').textContent = (c.resumoOriginal
         ? 'A IA não trouxe um resumo confiável, então mantive o seu original. Edite se quiser.'
-        : 'Escrito pela IA. Confira se tudo é verdade e edite se precisar.';
+        : 'Escrito pela IA. Confira se tudo é verdade e edite se precisar.') + ' Salvo nesta vaga em ' + dataHora(em) + '.';
       $('cv-itens').replaceChildren(...c.experiencias.map(e => {
         const bloco = criar('div', 'mt-3');
         const lista = criar('ul', 'mt-1 list-disc space-y-1 pl-5 text-sm leading-relaxed text-slate-300');
@@ -680,7 +703,7 @@
       const atalho = (nomeIcone, texto, aoClicar) => atalhos.append(botao(
         'flex min-h-12 min-w-0 items-center gap-2 rounded-xl border border-slate-800 px-3 py-1.5 text-left text-xs font-semibold text-cyan-300 transition hover:border-slate-700 hover:text-white active:scale-[.98] active:bg-ciano/10',
         aoClicar, icone(nomeIcone, 'size-4'), texto));
-      atalho('curriculo', 'Gerar currículo', () => abrirCurriculo(v));
+      atalho('curriculo', cv.prontos.has(v.id) ? 'Ver currículo' : 'Gerar currículo', () => abrirCurriculo(v));
       if (palavras.length) atalho('copiar', 'Copiar termos ATS', () => copiar(palavras.join(', '), 'Copiado para o currículo!'));
       if (!SEM_EMPRESA.test(semAcento(v.empresa).trim())) atalho('empresa', 'Conhecer a empresa', () => abrirEmpresa(v));
       const roteiro = limparRoteiro(v.roteiro);
@@ -809,7 +832,6 @@
       e.target.value = '';
       if (!base) { $('cv-base-estado').textContent = 'Este arquivo não é um currículo-base. Escolha o curriculo-base.json.'; return; }
       cv.base = base;
-      cv.prontos.clear();
       $('cv-base-estado').textContent = 'Carregado: ' + base.nome;
       avisarFalta();
     });
@@ -818,17 +840,20 @@
       const chave = $('cv-chave').value.trim();
       if (!chave) { $('cv-chave').focus(); return; }
       cv.chave = chave;
-      if (guardarCv()) gerarCv();
+      if (guardarCv()) refazerCv();
     });
     $('cv-apagar').addEventListener('click', () => {
+      if (!confirm('Apagar o currículo-base, a chave e os currículos salvos de todas as vagas?')) return;
       localStorage.removeItem(CHAVE_CV);
+      localStorage.removeItem('radar-vagas-curriculos');
       cv.base = null; cv.chave = ''; cv.prontos.clear();
+      desenhar();
       configurarCv();
     });
     $('cv-tentar').addEventListener('click', gerarCv);
-    $('cv-refazer').addEventListener('click', gerarCv);
+    $('cv-refazer').addEventListener('click', refazerCv);
     $('cv-abrir-config').addEventListener('click', configurarCv);
-    $('cv-resumo').addEventListener('input', () => { cv.atual.resumo = $('cv-resumo').value; });
+    $('cv-resumo').addEventListener('input', () => { cv.atual.resumo = $('cv-resumo').value; guardarProntos(); });
     $('cv-baixar').addEventListener('click', () => {
       baixar(Curriculo.pdf(cv.atual), Curriculo.nomeArquivo(cv.atual, cv.vaga));
       $('curriculo').close();
