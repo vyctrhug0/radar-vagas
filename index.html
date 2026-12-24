@@ -257,10 +257,13 @@
     }
     function statusDe(id) { return memoria[id]?.status || 'nova'; }
     function mudarStatus(vaga, status) {
+      // A data e a etapa sobrevivem se a vaga for descartada e depois voltar.
+      const acomp = memoria[vaga.id]?.acomp || (status === 'candidatada' ? { data: hoje(), etapa: 'enviada' } : undefined);
       if (vaga.manual) memoria[vaga.id] = { status, vaga };
       else if (status === 'nova') delete memoria[vaga.id];
       else if (status === 'candidatada') memoria[vaga.id] = { status, vaga };
       else memoria[vaga.id] = { status };
+      if (acomp && memoria[vaga.id]) memoria[vaga.id].acomp = acomp;
       let salvou = true;
       try { localStorage.setItem(CHAVE, JSON.stringify(memoria)); }
       catch { salvou = false; }
@@ -304,6 +307,55 @@
       avisar('Vaga excluída');
     }
 
+    // --- Acompanhamento da candidatura ----------------------------------------
+    const ETAPAS = { enviada: 'Enviada', analise: 'Em análise', entrevista: 'Entrevista', proposta: 'Proposta', encerrada: 'Encerrada' };
+    const DIAS_PARA_COBRAR = 7;
+    // Datas no formato AAAA-MM-DD, no fuso do aparelho.
+    function hoje() { return new Date().toLocaleDateString('sv-SE'); }
+    function limparAcomp(a) {
+      if (!a || !Object.hasOwn(ETAPAS, a.etapa)) return null;
+      const data = t => /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : '';
+      return { data: data(a.data), etapa: a.etapa, atualizada: data(a.atualizada) };
+    }
+    // Só cobra enquanto se espera resposta; conta da última mudança de etapa.
+    function lembrete(a) {
+      const desde = a.atualizada || a.data;
+      if (!desde || !['enviada', 'analise'].includes(a.etapa)) return '';
+      const dias = Math.round((Date.parse(hoje()) - Date.parse(desde)) / 86400000);
+      return dias >= DIAS_PARA_COBRAR ? 'Sem novidade há ' + dias + ' dias. Vale pedir um retorno.' : '';
+    }
+    function acompanhamento(v) {
+      // Candidaturas marcadas antes desta função não têm data: fica em branco.
+      let atual = limparAcomp(memoria[v.id]?.acomp) || { data: '', etapa: 'enviada', atualizada: '' };
+      const el = criar('div', 'mt-4 rounded-2xl border border-slate-800 p-3.5');
+      const aviso = criar('p', 'mt-2 text-sm leading-relaxed text-ambar', lembrete(atual));
+      const classe = 'mt-1 h-12 w-full min-w-0 rounded-xl border border-slate-700 bg-fundo px-3 text-base text-white outline-none [color-scheme:dark] focus:border-ciano';
+      const campo = (rotulo, controle) => {
+        const l = criar('label', 'min-w-0 text-xs font-bold text-slate-300', rotulo);
+        l.append(controle);
+        return l;
+      };
+      const data = criar('input', classe);
+      data.type = 'date';
+      data.max = hoje();
+      data.value = atual.data;
+      const etapa = criar('select', classe);
+      Object.entries(ETAPAS).forEach(([valor, nome]) => etapa.append(new Option(nome, valor)));
+      etapa.value = atual.etapa;
+      // Atualiza só o aviso, para o campo não perder o foco.
+      const salvar = mudanca => {
+        atual = { ...atual, ...mudanca };
+        gravarMemoria({ ...memoria, [v.id]: { ...memoria[v.id], acomp: atual } });
+        aviso.textContent = lembrete(atual);
+      };
+      data.addEventListener('change', () => salvar({ data: data.value }));
+      etapa.addEventListener('change', () => salvar({ etapa: etapa.value, atualizada: hoje() }));
+      const grade = criar('div', 'grid grid-cols-2 gap-2');
+      grade.append(campo('Enviada em', data), campo('Etapa', etapa));
+      el.append(grade, aviso);
+      return el;
+    }
+
     // --- Backup das marcações -------------------------------------------------
     const STATUS_SALVOS = ['candidatada', 'descartada'];
     function exportarMarcacoes() {
@@ -317,7 +369,9 @@
     function limparMarcacao(id, m) {
       const manual = m?.vaga?.manual === true;
       if (id === '__proto__' || !(STATUS_SALVOS.includes(m?.status) || (manual && m.status === 'nova'))) return null;
-      if (m.status === 'descartada' && !manual) return { status: m.status };
+      const acomp = limparAcomp(m.acomp);
+      const extra = acomp ? { acomp } : {};
+      if (m.status === 'descartada' && !manual) return { status: m.status, ...extra };
       const v = m.vaga;
       if (!v || String(v.id) !== id || !v.titulo) return null;
       const vaga = manual ? { id, manual } : { id, nota: Math.max(0, Math.min(100, Number(v.nota) || 0)) };
@@ -327,7 +381,7 @@
       const roteiro = limparRoteiro(v.roteiro);
       if (roteiro) vaga.roteiro = roteiro;
       vaga.palavras_chave_ats = Array.isArray(v.palavras_chave_ats) ? v.palavras_chave_ats.filter(p => typeof p === 'string') : [];
-      return { status: m.status, vaga };
+      return { status: m.status, vaga, ...extra };
     }
     async function importarMarcacoes(arquivo) {
       let dados;
@@ -665,6 +719,7 @@
       if (v.modelo) badges.append(badge(v.modelo, v.modelo));
       if (v.cidade) badges.append(badge('cidade', v.cidade));
       el.append(topo, badges);
+      if (status === 'candidatada') el.append(acompanhamento(v));
 
       if (v.motivo_match) {
         const bloco = criar('div', 'mt-4 rounded-2xl bg-ciano/10 p-3.5');
