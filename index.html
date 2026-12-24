@@ -129,6 +129,17 @@
     </form>
   </dialog>
 
+  <dialog id="mensagem" aria-labelledby="msg-titulo"
+    class="mx-auto mb-0 mt-auto max-h-[88dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-3xl border border-b-0 border-slate-800 bg-cartao p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-slate-200 backdrop:bg-black/60">
+    <h2 id="msg-titulo" tabindex="-1" autofocus class="text-lg font-bold text-white outline-none">Mensagem de apresentação</h2>
+    <p id="msg-vaga" class="mt-1 text-sm font-medium break-words text-slate-300"></p>
+    <p id="msg-status" role="status" class="mt-3 text-sm leading-relaxed text-slate-400"></p>
+    <textarea id="msg-texto" rows="10" aria-label="Texto da mensagem" class="mt-2 w-full rounded-2xl border border-slate-700 bg-fundo p-4 text-base leading-relaxed text-white outline-none focus:border-ciano"></textarea>
+    <button id="msg-copiar" type="button" class="mt-4 h-14 w-full rounded-2xl bg-ciano px-4 text-base font-bold text-fundo transition hover:bg-cyan-400 active:scale-[.98]">Copiar mensagem</button>
+    <button id="msg-refazer" type="button" class="mt-2 h-14 w-full rounded-2xl border border-slate-700 px-4 text-base font-bold text-white transition hover:border-ciano active:scale-[.98]">Gerar outra versão</button>
+    <button id="msg-fechar" type="button" class="mt-2 h-12 w-full rounded-2xl text-sm font-semibold text-slate-300 transition hover:text-white">Fechar</button>
+  </dialog>
+
   <dialog id="curriculo" aria-labelledby="curriculo-titulo"
     class="mx-auto mb-0 mt-auto max-h-[88dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-3xl border border-b-0 border-slate-800 bg-cartao p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-slate-200 backdrop:bg-black/60">
     <h2 id="curriculo-titulo" tabindex="-1" autofocus class="text-lg font-bold text-white outline-none">Gerar currículo</h2>
@@ -303,6 +314,7 @@
       delete nova[v.id];
       if (!gravarMemoria(nova)) return;
       if (cv.prontos.delete(v.id)) guardarProntos();
+      guardarMensagem(v.id, '');
       desenhar();
       avisar('Vaga excluída');
     }
@@ -666,6 +678,58 @@
       etapaCv('cv-resultado');
     }
 
+    // --- Mensagem de apresentação (a lógica também fica em curriculo.js) ----------
+    // Uma por vaga, só neste aparelho: leva o nome, então não entra no backup.
+    const CHAVE_MSG = 'radar-vagas-mensagens';
+    const msg = { vaga: null, pedido: 0 };
+    function lerMensagens() {
+      try { return JSON.parse(localStorage.getItem(CHAVE_MSG)) || {}; }
+      catch { return {}; }
+    }
+    function guardarMensagem(id, texto) {
+      const todas = lerMensagens();
+      if (texto) todas[id] = texto;
+      else delete todas[id];
+      try { localStorage.setItem(CHAVE_MSG, JSON.stringify(todas)); }
+      catch { avisar('Não foi possível salvar a mensagem neste aparelho'); }
+    }
+    function mostrarMensagem(texto, status) {
+      $('msg-texto').value = texto;
+      $('msg-texto').hidden = $('msg-copiar').hidden = !texto;
+      $('msg-status').textContent = status;
+    }
+    function abrirMensagem(v) {
+      msg.vaga = v;
+      msg.pedido++;
+      $('msg-vaga').textContent = [v.titulo, v.empresa].filter(Boolean).join(' · ');
+      const salva = lerMensagens()[v.id];
+      $('msg-refazer').disabled = false;
+      $('msg-refazer').hidden = false;
+      $('mensagem').showModal();
+      if (salva) mostrarMensagem(salva, 'Salva nesta vaga. Confira antes de enviar.');
+      else gerarMensagem();
+    }
+    async function gerarMensagem() {
+      const v = msg.vaga, pedido = ++msg.pedido, anterior = lerMensagens()[v.id] || '';
+      lerCv();
+      if (!cv.base || !cv.chave) {
+        $('msg-refazer').hidden = true;
+        return mostrarMensagem(anterior, 'Antes, toque em "Gerar currículo" numa vaga e informe o currículo-base e a chave do Gemini.');
+      }
+      $('msg-refazer').disabled = true;
+      mostrarMensagem('', 'Escrevendo a mensagem…');
+      try {
+        const texto = await Curriculo.gerarMensagem(cv.base, v, cv.chave);
+        if (pedido !== msg.pedido) return;
+        guardarMensagem(v.id, texto);
+        mostrarMensagem(texto, 'Escrita pela IA. Confira se tudo é verdade e edite se precisar.');
+      } catch (e) {
+        if (pedido !== msg.pedido) return;
+        mostrarMensagem(anterior, e.message);
+      }
+      $('msg-refazer').disabled = false;
+    }
+
     // --- Cartão da vaga -------------------------------------------------------
     function corDaNota(nota) {
       if (nota >= 80) return 'text-esmeralda';
@@ -759,6 +823,7 @@
         'flex min-h-12 min-w-0 items-center gap-2 rounded-xl border border-slate-800 px-3 py-1.5 text-left text-xs font-semibold text-cyan-300 transition hover:border-slate-700 hover:text-white active:scale-[.98] active:bg-ciano/10',
         aoClicar, icone(nomeIcone, 'size-4'), texto));
       atalho('curriculo', cv.prontos.has(v.id) ? 'Ver currículo' : 'Gerar currículo', () => abrirCurriculo(v));
+      atalho('conversa', 'Mensagem de apresentação', () => abrirMensagem(v));
       if (palavras.length) atalho('copiar', 'Copiar termos ATS', () => copiar(palavras.join(', '), 'Copiado para o currículo!'));
       if (!SEM_EMPRESA.test(semAcento(v.empresa).trim())) atalho('empresa', 'Conhecer a empresa', () => abrirEmpresa(v));
       const roteiro = limparRoteiro(v.roteiro);
@@ -898,9 +963,10 @@
       if (guardarCv()) refazerCv();
     });
     $('cv-apagar').addEventListener('click', () => {
-      if (!confirm('Apagar o currículo-base, a chave e os currículos salvos de todas as vagas?')) return;
+      if (!confirm('Apagar o currículo-base, a chave, os currículos e as mensagens salvas?')) return;
       localStorage.removeItem(CHAVE_CV);
       localStorage.removeItem('radar-vagas-curriculos');
+      localStorage.removeItem(CHAVE_MSG);
       cv.base = null; cv.chave = ''; cv.prontos.clear();
       desenhar();
       configurarCv();
@@ -922,6 +988,17 @@
     $('manual-form').addEventListener('submit', salvarManual);
     $('fechar-roteiro').addEventListener('click', () => $('roteiro').close());
     $('roteiro').addEventListener('click', e => { if (e.target === $('roteiro')) $('roteiro').close(); });
+    $('msg-texto').addEventListener('input', () => guardarMensagem(msg.vaga.id, $('msg-texto').value));
+    $('msg-refazer').addEventListener('click', () => {
+      if (!lerMensagens()[msg.vaga.id] || confirm('Substituir a mensagem salva desta vaga, inclusive suas edições?')) gerarMensagem();
+    });
+    $('msg-copiar').addEventListener('click', async () => {
+      const texto = $('msg-texto').value;
+      $('mensagem').close();
+      await copiar(texto, 'Mensagem copiada');
+    });
+    $('msg-fechar').addEventListener('click', () => $('mensagem').close());
+    $('mensagem').addEventListener('click', e => { if (e.target === $('mensagem')) $('mensagem').close(); });
     $('copiar-roteiro').addEventListener('click', async () => {
       $('roteiro').close();
       await copiar(textoRoteiro, 'Roteiro copiado');
