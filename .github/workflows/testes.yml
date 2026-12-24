@@ -1,0 +1,21 @@
+name: Testes
+
+on:
+  push:
+    branches: [main]
+    paths: ['**.js', 'index.html', '.github/workflows/*.yml']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: node --test testes/*.test.js

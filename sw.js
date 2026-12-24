@@ -3,11 +3,11 @@
 // Rede primeiro, cache só quando não há conexão: as vagas nunca ficam velhas
 // para quem está online. Mude a versão se a lista de arquivos mudar.
 const PREFIXO = 'radar-vagas-';
-const CACHE = PREFIXO + 'v3';
+const CACHE = PREFIXO + 'v4';
 // Precisa ser igual ao endereço usado no index.html.
 const FONTES = 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap';
 const EXTERNOS = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
-const ESSENCIAIS = ['./', './manifest.json', './tailwind.js', './curriculo.js', './icon-192.png', './icon-512.png'];
+const ESSENCIAIS = ['./', './manifest.json', './tailwind.js', './curriculo.js', './backup.js', './icon-192.png', './icon-512.png'];
 // Podem falhar sem impedir a instalação (fontes fora do ar, robô que ainda não rodou).
 const OPCIONAIS = [FONTES, './vagas_aprovadas.json'];
 

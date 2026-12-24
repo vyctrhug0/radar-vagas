@@ -47,6 +47,7 @@
   </style>
   <script src="./tailwind.js"></script>
   <script src="./curriculo.js"></script>
+  <script src="./backup.js"></script>
 </head>
 <body class="min-h-dvh bg-fundo font-sans text-slate-200 antialiased">
 
@@ -81,7 +82,11 @@
     <h2 id="backup-titulo" class="text-lg font-bold text-white">Backup das marcações</h2>
     <p id="backup-resumo" class="mt-1 text-sm font-medium text-slate-300"></p>
     <p class="mt-3 text-sm leading-relaxed text-slate-400">O arquivo vai para os Downloads do celular. Guarde uma cópia no Drive ou em outro aparelho. Restaurar junta o arquivo com o que já está aqui, sem apagar nada.</p>
-    <div class="mt-5 grid gap-2 sm:grid-cols-2">
+    <label for="backup-senha" class="mt-4 block text-sm font-bold text-white">Senha (opcional)</label>
+    <p class="mt-1 text-sm leading-relaxed text-slate-400">Com senha, o backup leva também o currículo-base, os currículos e as mensagens, protegidos. A chave do Gemini nunca vai. Se esquecer a senha, essa parte não abre.</p>
+    <input id="backup-senha" type="password" autocomplete="new-password" placeholder="Mínimo de 8 caracteres" class="mt-2 h-12 w-full rounded-2xl border border-slate-700 bg-fundo px-4 text-base text-white outline-none placeholder:text-slate-400 focus:border-ciano">
+    <p id="backup-erro" role="alert" class="mt-2 text-sm text-ambar"></p>
+    <div class="mt-4 grid gap-2 sm:grid-cols-2">
       <button id="exportar" type="button" class="h-14 rounded-2xl bg-ciano px-4 text-base font-bold text-fundo transition hover:bg-cyan-400 active:scale-[.98] disabled:opacity-40">Salvar backup</button>
       <button id="importar" type="button" class="h-14 rounded-2xl border border-slate-700 px-4 text-base font-bold text-white transition hover:border-ciano active:scale-[.98]">Restaurar backup</button>
     </div>
@@ -373,13 +378,47 @@
 
     // --- Backup das marcações -------------------------------------------------
     const STATUS_SALVOS = ['candidatada', 'descartada'];
-    function exportarMarcacoes() {
+    async function exportarMarcacoes() {
+      erroBackup('');
+      const senha = $('backup-senha').value;
+      if (senha && senha.length < Backup.MIN_SENHA) return erroBackup('A senha precisa de pelo menos 8 caracteres.');
       const conteudo = { app: 'radar-vagas', versao: 1, exportado_em: new Date().toISOString(), marcacoes: memoria };
+      if (senha) {
+        lerCv();
+        conteudo.protegido = await Backup.cifrar({ base: cv.base, curriculos: Object.fromEntries(cv.prontos), mensagens: lerMensagens() }, senha);
+      }
       baixar(new Blob([JSON.stringify(conteudo, null, 2)], { type: 'application/json' }),
         'radar-vagas-backup-' + new Date().toLocaleDateString('sv-SE') + '.json');
       $('backup').close();
-      avisar('Backup enviado para os Downloads');
+      avisar(senha ? 'Backup completo enviado para os Downloads' : 'Backup das marcações enviado para os Downloads');
     }
+    // O aviso fica dentro da janela: o balão do rodapé some atrás dela.
+    function erroBackup(texto) { $('backup-erro').textContent = texto; }
+
+    function curriculoValido(p) {
+      const textos = l => Array.isArray(l) && l.every(t => typeof t === 'string');
+      const c = p?.curriculo;
+      return typeof p?.em === 'string' && typeof c?.nome === 'string' && typeof c.resumo === 'string'
+        && [c.contatos, c.formacao, c.areas, c.competencias].every(textos)
+        && Array.isArray(c.experiencias) && c.experiencias.every(e => typeof e?.empresa === 'string' && textos(e.cargos) && textos(e.itens));
+    }
+    // Como nas marcações, o que já está no aparelho não é substituído.
+    function restaurarProtegido(dados) {
+      let restaurados = 0;
+      for (const [id, p] of Object.entries(dados?.curriculos || {})) {
+        if (id !== '__proto__' && !cv.prontos.has(id) && curriculoValido(p)) { cv.prontos.set(id, p); restaurados++; }
+      }
+      if (restaurados) guardarProntos();
+      const mensagens = lerMensagens();
+      for (const [id, texto] of Object.entries(dados?.mensagens || {})) {
+        if (id !== '__proto__' && !Object.hasOwn(mensagens, id) && typeof texto === 'string' && texto) { guardarMensagem(id, texto); restaurados++; }
+      }
+      lerCv();
+      const base = Curriculo.validarBase(dados?.base);
+      if (!cv.base && base) { cv.base = base; if (guardarCv()) restaurados++; }
+      return restaurados;
+    }
+
     // O arquivo pode ter sido alterado: só entra o que o painel sabe mostrar.
     function limparMarcacao(id, m) {
       const manual = m?.vaga?.manual === true;
@@ -399,10 +438,19 @@
       return { status: m.status, vaga, ...extra };
     }
     async function importarMarcacoes(arquivo) {
+      erroBackup('');
       let dados;
       try { dados = JSON.parse(await arquivo.text()); } catch { /* tratado abaixo */ }
       if (dados?.app !== 'radar-vagas' || !dados.marcacoes || typeof dados.marcacoes !== 'object') {
         return avisar('Este arquivo não é um backup do Radar de Vagas');
+      }
+      // Abre a parte protegida antes de mexer em qualquer coisa: senha errada não muda nada.
+      let protegido = null;
+      if (dados.protegido) {
+        const senha = $('backup-senha').value;
+        if (!senha) return erroBackup('Este backup tem senha. Digite a senha e toque em Restaurar de novo.');
+        try { protegido = await Backup.decifrar(dados.protegido, senha); }
+        catch { return erroBackup('Senha errada ou arquivo alterado.'); }
       }
       const juntas = { ...memoria };
       let novas = 0;
@@ -415,9 +463,12 @@
         try { localStorage.setItem(CHAVE, JSON.stringify(juntas)); }
         catch { return avisar('Não foi possível salvar neste navegador'); }
         memoria = juntas;
-        desenhar();
       }
-      avisar(!novas ? 'Nada novo para restaurar' : novas === 1 ? '1 marcação restaurada' : novas + ' marcações restauradas');
+      const extras = protegido ? restaurarProtegido(protegido) : 0;
+      desenhar();
+      $('backup').close();
+      const total = novas + extras;
+      avisar(!total ? 'Nada novo para restaurar' : total === 1 ? '1 item restaurado' : total + ' itens restaurados');
     }
     function abrirBackup() {
       const conta = s => Object.values(memoria).filter(m => m.status === s).length;
@@ -425,7 +476,10 @@
       $('backup-resumo').textContent = total
         ? 'Neste aparelho: Candidatadas ' + conta('candidatada') + ' · Descartadas ' + conta('descartada')
         : 'Ainda não há marcações neste aparelho.';
-      $('exportar').disabled = !total;
+      $('backup-senha').value = '';
+      erroBackup('');
+      // Sem marcações ainda pode haver currículo para guardar.
+      $('exportar').disabled = !total && !localStorage.getItem(CHAVE_CV) && !cv.prontos.size;
       $('backup').showModal();
     }
 
@@ -1035,7 +1089,6 @@
     $('importar').addEventListener('click', () => $('arquivo').click());
     $('arquivo').addEventListener('change', async e => {
       const [arquivo] = e.target.files;
-      $('backup').close();
       if (arquivo) await importarMarcacoes(arquivo);
       e.target.value = '';
     });
@@ -1048,6 +1101,8 @@
     });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) carregar(); });
     carregar();
+    // Pede ao navegador para não apagar os dados quando faltar espaço.
+    navigator.storage?.persist?.().catch(() => {});
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(e => console.warn('Service Worker não registrado:', e));
