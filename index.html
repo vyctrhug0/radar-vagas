@@ -121,6 +121,7 @@
       <input id="cv-chave" type="password" autocomplete="off" spellcheck="false" placeholder="Cole a chave"
         class="mt-2 h-12 w-full rounded-2xl border border-slate-700 bg-fundo px-4 font-mono text-base text-white outline-none placeholder:text-slate-400 focus:border-ciano">
       <button id="cv-salvar" type="button" class="mt-5 h-14 w-full rounded-2xl bg-ciano px-4 text-base font-bold text-fundo transition hover:bg-cyan-400 active:scale-[.98] disabled:opacity-40">Salvar e gerar</button>
+      <p id="cv-falta" role="status" class="mt-2 text-center text-sm text-amber-300"></p>
       <button id="cv-apagar" type="button" class="mt-2 h-12 w-full rounded-2xl text-sm font-semibold text-rose-300 transition hover:text-white">Apagar currículo e chave deste aparelho</button>
     </div>
 
@@ -473,10 +474,16 @@
       $('cv-abrir-config').hidden = id === 'cv-config' || id === 'cv-gerando';
       $('curriculo').scrollTop = 0;
     }
+    // Diz o que ainda falta para gerar; sem o currículo-base o botão fica apagado.
+    function avisarFalta() {
+      const falta = [!cv.base && 'escolher o curriculo-base.json (passo 1)', !$('cv-chave').value.trim() && 'colar a chave do Gemini (passo 2)'].filter(Boolean);
+      $('cv-falta').textContent = falta.length ? 'Falta ' + falta.join(' e ') + '.' : '';
+      $('cv-salvar').disabled = !cv.base;
+    }
     function configurarCv() {
       $('cv-base-estado').textContent = cv.base ? 'Carregado: ' + cv.base.nome : 'Nenhum arquivo escolhido.';
       $('cv-chave').value = cv.chave;
-      $('cv-salvar').disabled = !cv.base;
+      avisarFalta();
       $('cv-apagar').hidden = !localStorage.getItem(CHAVE_CV);
       etapaCv('cv-config');
     }
@@ -731,8 +738,9 @@
       cv.base = base;
       cv.prontos.clear();
       $('cv-base-estado').textContent = 'Carregado: ' + base.nome;
-      $('cv-salvar').disabled = false;
+      avisarFalta();
     });
+    $('cv-chave').addEventListener('input', avisarFalta);
     $('cv-salvar').addEventListener('click', () => {
       const chave = $('cv-chave').value.trim();
       if (!chave) { $('cv-chave').focus(); return; }

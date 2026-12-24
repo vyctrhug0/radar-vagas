@@ -69,6 +69,13 @@ Responda somente com JSON:
   currículo tem de mais relevante para a vaga e use os termos do anúncio somente quando o
   currículo comprovar. Não cite a empresa da vaga. Não afirme experiência, curso, ferramenta,
   certificação ou número que não esteja no currículo, nem diga que algo falta.
+  O texto não pode soar robotizado nem escrito por IA, porque o recrutador percebe. Escreva como
+  a própria pessoa contaria a um colega da área o que faz, em tom profissional: frases diretas,
+  de tamanhos variados, com uma ideia cada, e verbos comuns (planeja, coordena, analisa). Cite
+  atividades concretas em vez de adjetivos. Não empilhe siglas nem termos em listas. Não use
+  clichês como "profissional com sólida experiência", "histórico comprovado", "vasta bagagem",
+  "altamente qualificado", "focado em resultados", "expertise", "sinergia", "otimização de
+  processos" ou "agregar valor". Não copie o estilo do resumo atual se ele tiver esses vícios.
 - competencias: números de todas as competências, da mais para a menos relevante.
 - experiencias: para cada experiência, o número dela em "indice" e, em "itens", os números dos
   itens relevantes para a vaga, do mais para o menos relevante.`;
