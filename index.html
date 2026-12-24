@@ -51,22 +51,26 @@
 <body class="min-h-dvh bg-fundo font-sans text-slate-200 antialiased">
 
   <header class="sticky top-0 z-20 border-b border-slate-800/80 bg-fundo/80 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-    <div class="mx-auto flex h-16 max-w-2xl items-center gap-3 px-4 max-[360px]:gap-2">
-      <svg class="size-10 shrink-0" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <div class="mx-auto flex h-16 max-w-2xl items-center gap-2 px-3">
+      <svg class="size-8 shrink-0" viewBox="0 0 40 40" fill="none" aria-hidden="true">
         <circle cx="20" cy="20" r="18" stroke="#06B6D4" stroke-width="2"/>
         <circle cx="20" cy="20" r="12.5" stroke="#06B6D4" stroke-opacity=".35" stroke-width="1.5"/>
         <path d="M22.5 7.5 12.5 22h6.2l-1.2 10.5L27.5 18h-6.200z" fill="#F59E0B" stroke="#090D16" stroke-width="1.5" stroke-linejoin="round"/>
       </svg>
       <div class="min-w-0 flex-1">
-        <h1 class="truncate text-lg max-[360px]:text-base font-extrabold leading-tight tracking-tight text-white">Radar de Vagas</h1>
-        <p id="atualizacao" class="truncate font-mono text-xs max-[360px]:text-[11px] max-[360px]:tracking-tighter font-medium text-slate-400">Carregando…</p>
+        <h1 class="truncate text-lg max-[400px]:text-base font-extrabold leading-tight tracking-tight text-white">Radar de Vagas</h1>
+        <p id="atualizacao" class="truncate font-mono text-xs max-[400px]:text-[11px] max-[400px]:tracking-tighter font-medium text-slate-400">Carregando…</p>
       </div>
+      <button id="abrir-manual" type="button" aria-label="Adicionar vaga manualmente" aria-haspopup="dialog"
+        class="-mr-2 grid size-11 shrink-0 place-items-center rounded-full text-slate-300 transition hover:bg-slate-800 active:scale-95 active:bg-slate-800">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+      </button>
       <button id="abrir-backup" type="button" aria-label="Backup das marcações" aria-haspopup="dialog"
-        class="-mr-3 grid size-12 shrink-0 place-items-center rounded-full text-slate-300 transition hover:bg-slate-800 active:scale-95 active:bg-slate-800">
+        class="-mr-2 grid size-11 shrink-0 place-items-center rounded-full text-slate-300 transition hover:bg-slate-800 active:scale-95 active:bg-slate-800">
         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
       </button>
       <button id="recarregar" type="button" aria-label="Recarregar vagas"
-        class="grid size-12 shrink-0 place-items-center rounded-full text-slate-300 transition hover:bg-slate-800 active:scale-95 active:bg-slate-800">
+        class="grid size-11 shrink-0 place-items-center rounded-full text-slate-300 transition hover:bg-slate-800 active:scale-95 active:bg-slate-800">
         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4v7h-7"/></svg>
       </button>
     </div>
@@ -197,8 +201,6 @@
     </div>
     <div id="filtros" class="sem-barra -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-1" role="group" aria-label="Filtros rápidos"></div>
 
-    <button id="abrir-manual" type="button" aria-haspopup="dialog" class="mt-3 h-12 w-full rounded-2xl border border-dashed border-slate-700 px-4 text-sm font-bold text-cyan-300 transition hover:border-ciano active:scale-[.98]">+ Adicionar vaga manualmente</button>
-
     <div id="lista" class="mt-3 space-y-4" aria-live="polite">
       <div class="h-64 animate-pulse rounded-3xl bg-cartao"></div>
       <div class="h-64 animate-pulse rounded-3xl bg-cartao"></div>
@@ -241,6 +243,7 @@
       voltar: ['M9 14 4 9l5-5', 'M4 9h10a6 6 0 0 1 0 12h-3'],
       externo: ['M14 4h6v6', 'M20 4l-9 9', 'M18 14v6H4V6h6'],
       copiar: ['M9 9h11v11H9z', 'M15 9V4H4v11h5'],
+      envelope: ['M3 6h18v12H3z', 'm3 7 9 7 9-7'],
       conversa: ['M4 5h16v11H10l-5 4v-4H4z', 'M8 9h8', 'M8 12h5'],
       curriculo: ['M6 3h8l5 5v13H6z', 'M14 3v5h5', 'M9 13h7', 'M9 17h5'],
       empresa: ['M5 21V4h9v17', 'M14 9h5v12', 'M3 21h18', 'M8 8h3', 'M8 12h3', 'M8 16h3'],
@@ -752,7 +755,7 @@
     }
 
     function badge(nomeIcone, texto) {
-      const el = criar('li', 'flex min-w-0 max-w-full items-center gap-1.5 rounded-lg bg-slate-800/70 px-2.5 py-1.5 text-xs font-medium text-slate-300');
+      const el = criar('li', 'flex min-w-0 max-w-full items-center gap-1.5 rounded-lg bg-slate-800/70 px-2.5 py-1.5 text-sm font-medium text-slate-300');
       el.append(icone(nomeIcone, 'size-4 text-slate-400'), criar('span', 'truncate', texto));
       return el;
     }
@@ -765,6 +768,7 @@
       return el;
     }
 
+    const abertos = new Set();
     function cartao(v) {
       const status = statusDe(v.id);
       const el = criar('article', 'rounded-3xl border border-slate-800/80 bg-cartao p-4 transition-colors duration-200 hover:border-slate-700 active:border-ciano/50 sm:p-5');
@@ -785,50 +789,74 @@
       el.append(topo, badges);
       if (status === 'candidatada') el.append(acompanhamento(v));
 
+      let resumo;
       if (v.motivo_match) {
-        const bloco = criar('div', 'mt-4 rounded-2xl bg-ciano/10 p-3.5');
-        const titulo = criar('h3', 'flex items-center gap-1.5 text-xs font-bold text-cyan-300');
+        const bloco = criar('div', 'mt-3 rounded-2xl bg-ciano/10 px-3.5 py-3');
+        const titulo = criar('h3', 'flex items-center gap-1.5 text-sm font-bold text-cyan-300');
         titulo.append(icone('analise', 'size-4'), 'Análise da IA');
-        bloco.append(titulo, criar('p', 'mt-1.5 text-sm leading-relaxed text-slate-200', v.motivo_match));
+        resumo = criar('p', 'mt-1 text-sm leading-relaxed text-slate-200', v.motivo_match);
+        bloco.append(titulo, resumo);
         el.append(bloco);
       }
+
+      const botaoAtalho = (nomeIcone, texto, aoClicar) => botao(
+        'flex min-h-12 min-w-0 items-center gap-2 rounded-xl border border-slate-800 px-3 py-1.5 text-left text-sm font-semibold leading-tight text-cyan-300 transition hover:border-slate-700 hover:text-white active:scale-[.98] active:bg-ciano/10',
+        aoClicar, icone(nomeIcone, 'size-4'), texto);
+      const principais = criar('div', 'mt-3 grid grid-cols-2 gap-2');
+      principais.append(
+        botaoAtalho('curriculo', cv.prontos.has(v.id) ? 'Ver currículo' : 'Gerar currículo', () => abrirCurriculo(v)),
+        botaoAtalho('envelope', 'Mensagem', () => abrirMensagem(v)));
+      el.append(principais);
+
+      // O resto fica recolhido, para caber mais de uma vaga na tela.
+      const detalhes = criar('details', 'group mt-2');
+      const sumario = criar('summary', 'flex min-h-11 cursor-pointer list-none items-center justify-center gap-2 rounded-xl text-sm font-semibold text-slate-300 [&::-webkit-details-marker]:hidden');
+      sumario.append(criar('span', 'group-open:hidden', 'Ver detalhes'), criar('span', 'hidden group-open:inline', 'Ocultar detalhes'));
       if (v.pontos_atencao) {
-        const alerta = criar('p', 'mt-3 flex gap-2 px-1 text-sm leading-relaxed text-slate-300');
+        const marca = criar('span', 'flex items-center gap-1 text-ambar group-open:hidden');
+        marca.append(icone('alerta', 'size-4'), 'há atenção');
+        sumario.append(marca);
+      }
+      detalhes.append(sumario);
+
+      if (v.pontos_atencao) {
+        const alerta = criar('p', 'mt-2 flex gap-2 px-1 text-sm leading-relaxed text-slate-300');
         const texto = criar('span', 'min-w-0');
         texto.append(criar('strong', 'font-semibold text-ambar', 'Atenção: '), v.pontos_atencao);
         alerta.append(icone('alerta', 'mt-0.5 size-4 text-ambar'), texto);
-        el.append(alerta);
+        detalhes.append(alerta);
       }
-
       if (v.manual && v.descricao) {
-        const anuncio = criar('details', 'mt-3 px-1 text-sm leading-relaxed text-slate-300');
-        anuncio.append(criar('summary', 'min-h-9 cursor-pointer font-semibold text-cyan-300', 'Ver anúncio'),
-          criar('p', 'mt-1 whitespace-pre-wrap break-words', v.descricao));
-        el.append(anuncio);
+        detalhes.append(criar('p', 'mt-3 px-1 text-sm leading-relaxed break-words whitespace-pre-wrap text-slate-300', v.descricao));
       }
 
       const palavras = v.palavras_chave_ats || [];
       if (palavras.length) {
-        const chips = criar('div', 'mt-4 flex flex-wrap gap-2');
+        const chips = criar('div', 'mt-3 flex flex-wrap gap-2');
         chips.setAttribute('role', 'group');
         chips.setAttribute('aria-label', 'Palavras-chave: toque para copiar');
         palavras.forEach(p => chips.append(botao(
-          'min-h-9 rounded-full border border-slate-700 px-3 py-1 text-left text-xs font-medium text-slate-300 transition hover:border-ciano hover:text-white active:scale-95 active:bg-ciano/20',
+          'min-h-11 min-w-11 rounded-full border border-slate-700 px-3.5 py-1 text-left text-sm font-medium text-slate-300 transition hover:border-ciano hover:text-white active:scale-95 active:bg-ciano/20',
           () => copiar(p, 'Copiado: ' + p), p)));
-        el.append(chips);
+        detalhes.append(chips);
       }
 
-      const atalhos = criar('div', 'mt-4 grid grid-cols-2 gap-2');
-      const atalho = (nomeIcone, texto, aoClicar) => atalhos.append(botao(
-        'flex min-h-12 min-w-0 items-center gap-2 rounded-xl border border-slate-800 px-3 py-1.5 text-left text-xs font-semibold text-cyan-300 transition hover:border-slate-700 hover:text-white active:scale-[.98] active:bg-ciano/10',
-        aoClicar, icone(nomeIcone, 'size-4'), texto));
-      atalho('curriculo', cv.prontos.has(v.id) ? 'Ver currículo' : 'Gerar currículo', () => abrirCurriculo(v));
-      atalho('conversa', 'Mensagem de apresentação', () => abrirMensagem(v));
-      if (palavras.length) atalho('copiar', 'Copiar termos ATS', () => copiar(palavras.join(', '), 'Copiado para o currículo!'));
-      if (!SEM_EMPRESA.test(semAcento(v.empresa).trim())) atalho('empresa', 'Conhecer a empresa', () => abrirEmpresa(v));
+      const atalhos = criar('div', 'mt-3 grid grid-cols-2 gap-2');
+      if (palavras.length) atalhos.append(botaoAtalho('copiar', 'Copiar termos ATS', () => copiar(palavras.join(', '), 'Copiado para o currículo!')));
+      if (!SEM_EMPRESA.test(semAcento(v.empresa).trim())) atalhos.append(botaoAtalho('empresa', 'Conhecer a empresa', () => abrirEmpresa(v)));
       const roteiro = limparRoteiro(v.roteiro);
-      if (roteiro) atalho('conversa', 'Preparar entrevista', () => abrirRoteiro(v, roteiro));
-      el.append(atalhos);
+      if (roteiro) atalhos.append(botaoAtalho('conversa', 'Preparar entrevista', () => abrirRoteiro(v, roteiro)));
+      if (atalhos.childElementCount) detalhes.append(atalhos);
+
+      const ajustar = () => resumo?.classList.toggle('line-clamp-3', !detalhes.open);
+      detalhes.open = abertos.has(v.id);
+      ajustar();
+      detalhes.addEventListener('toggle', () => {
+        if (detalhes.open) abertos.add(v.id);
+        else abertos.delete(v.id);
+        ajustar();
+      });
+      if (detalhes.childElementCount > 1 || resumo) el.append(detalhes);
 
       const acoes = criar('div', 'mt-3 flex justify-end gap-2');
       if (/^https?:\/\//i.test(v.link || '')) {
@@ -861,8 +889,8 @@
       { nome: 'Candidatadas', cor: 'text-white', ir: () => irPara('candidatada', 'todas'), conta: t => t.filter(v => statusDe(v.id) === 'candidatada').length }
     ];
     RESUMO.forEach(r => {
-      r.numero = criar('span', 'block font-mono text-2xl font-bold ' + r.cor, '–');
-      $('resumo').append(botao('min-w-0 rounded-2xl border border-slate-800/80 bg-cartao px-3 py-3 text-left max-[360px]:px-1.5 transition hover:border-slate-700 active:scale-[.98]',
+      r.numero = criar('span', 'block font-mono text-xl font-bold leading-6 ' + r.cor, '–');
+      $('resumo').append(botao('min-w-0 rounded-2xl border border-slate-800/80 bg-cartao px-3 py-1.5 text-left max-[360px]:px-1.5 transition hover:border-slate-700 active:scale-[.98]',
         r.ir, r.numero, criar('span', 'mt-0.5 block truncate text-xs font-medium text-slate-400 max-[360px]:text-[11px] max-[360px]:tracking-tight', r.nome)));
     });
     FILTROS.forEach(f => {
