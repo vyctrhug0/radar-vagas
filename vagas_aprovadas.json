@@ -1,5 +1,5 @@
 {
-  "ultima_atualizacao": "2026-12-24T17:19:44+00:00",
+  "ultima_atualizacao": "2026-12-24T18:21:11+00:00",
   "vagas": [
     {
       "id": "M2VoanhKN3VJTkItclJpMEFBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxZV3N5YW5rME1sZ3dUVUY2VUdZNGNrUmpZazlZWVc1S1MxZENkRWRVWDFoaWEwVmtTa2hGT1VKS2JIUTNlRVpxZDBKd2QwTjNVbGx0ZW1Kc1lYaGhUREp1YVd0RWRtazJVVkJhVFRrM055MW1abU14YW1zME0wNUJTMTlqY2w5WWEwUk9SRzFzUjJGb1gzbFRiMk5QV1RaU2VUQlZUbEJ0V210NlIyZFJkVlV0Vm5SRlJ6WVNGMXBaUVhOaE5qSXlSemRtV2pGelVWQjRUVzF4TmtGckdpSkJTRTR3UlRkRmRVOVROR1pCVW5oUVMzbDVRWFJCZW5WZmRIUnlhRk5mU201Mzo0ZTdmZjcwYg",
@@ -850,7 +850,39 @@
         "Experiência na área"
       ],
       "pontos_atencao": "A vaga exige formação técnica em elétrica e experiência na área, com cursos extracurriculares como diferencial.",
-      "data_coleta": "2026-12-24T17:14:42+00:00"
+      "data_coleta": "2026-12-24T17:14:42+00:00",
+      "roteiro": {
+        "temas": [
+          "NR-10: Normas de segurança em instalações e serviços em eletricidade.",
+          "Comandos Elétricos: Leitura e interpretação de diagramas multifilares e funcionais.",
+          "Manutenção Elétrica: Procedimentos de manutenção preventiva e corretiva.",
+          "Instrumentos de Medição: Uso correto de multímetro, alicate amperímetro e megômetro.",
+          "Instalações Residenciais e Industriais: Dimensionamento de condutores e proteção."
+        ],
+        "perguntas_provaveis": [
+          {
+            "pergunta": "Qual é a sua experiência prática na área de elétrica?",
+            "dica": "Mostre exemplos reais de serviços executados com segurança e eficiência."
+          },
+          {
+            "pergunta": "Como você garante o cumprimento das normas de segurança, especialmente a NR-10?",
+            "dica": "Destaque o uso correto de EPIs e procedimentos de desenergização."
+          },
+          {
+            "pergunta": "Você possui formação técnica em elétrica e quais cursos extracurriculares tem?",
+            "dica": "Cite claramente sua formação técnica e os cursos adicionais relevantes para a função."
+          },
+          {
+            "pergunta": "Como você procede ao identificar uma falha complexa em um circuito elétrico?",
+            "dica": "Explique seu método lógico de diagnóstico e resolução do problema."
+          }
+        ],
+        "perguntas_empresa": [
+          "Quais são os principais desafios técnicos que o eletricista enfrentará nesta função?",
+          "Como é organizada a rotina de trabalho e a escala para esta vaga presencial em Maceió?",
+          "Quais são as ferramentas e equipamentos de proteção fornecidos pela empresa para a execução das atividades?"
+        ]
+      }
     },
     {
       "id": "gupy-12940076",
@@ -873,7 +905,44 @@
         "procedimentos de segurança"
       ],
       "pontos_atencao": "Disponibilidade para trabalhar em escala, incluindo finais de semana e feriados.",
-      "data_coleta": "2026-12-24T17:14:20+00:00"
+      "data_coleta": "2026-12-24T17:14:20+00:00",
+      "roteiro": {
+        "temas": [
+          "Instalações Elétricas: revisão de conceitos básicos e segurança",
+          "Instalações Hidráulicas: identificação e reparo de vazamentos",
+          "Segurança do Trabalho: uso correto de EPIs e procedimentos em eletricidade",
+          "Manutenção Preventiva: rotinas em equipamentos e estrutura física",
+          "Ferramentas: manuseio seguro de ferramentas manuais e elétricas"
+        ],
+        "perguntas_provaveis": [
+          {
+            "pergunta": "Como você realiza a manutenção preventiva em instalações elétricas?",
+            "dica": "Mostre que você segue normas de segurança e verifica disjuntores, fiações e tomadas regularmente."
+          },
+          {
+            "pergunta": "Qual é sua experiência com reparos hidráulicos básicos na rotina de loja?",
+            "dica": "Cite exemplos práticos de consertos de vazamentos, registros e tubulações que você já executou."
+          },
+          {
+            "pergunta": "Como você garante a sua segurança ao utilizar ferramentas elétricas?",
+            "dica": "Destaque o uso obrigatório de EPIs e a inspeção prévia do estado das ferramentas."
+          },
+          {
+            "pergunta": "Você tem disponibilidade para trabalhar em escala, incluindo finais de semana e feriados?",
+            "dica": "Responda de forma direta e confirme sua flexibilidade para cumprir a escala da loja."
+          },
+          {
+            "pergunta": "Como você prioriza os chamados de manutenção quando há vários problemas ao mesmo tempo?",
+            "dica": "Explique que você avalia o risco imediato à segurança e o impacto na operação da loja."
+          }
+        ],
+        "perguntas_empresa": [
+          "Como funciona a escala de trabalho e a programação das folgas para esta função?",
+          "Quais são os principais desafios de manutenção na estrutura desta loja no dia a dia?",
+          "Como é realizado o suporte e o acompanhamento dos serviços terceirizados de manutenção?",
+          "Quais ferramentas e EPIs são disponibilizados pela empresa para a execução das tarefas?"
+        ]
+      }
     },
     {
       "id": "gupy-12942763",
@@ -895,7 +964,39 @@
         "pintura"
       ],
       "pontos_atencao": "Exige ensino médio completo e conhecimentos práticos em pintura, hidráulica, reparo de gesso e alvenaria.",
-      "data_coleta": "2026-12-24T17:14:09+00:00"
+      "data_coleta": "2026-12-24T17:14:09+00:00",
+      "roteiro": {
+        "temas": [
+          "Hidráulica: correção de vazamentos em tubulações de água, esgoto e pluvial",
+          "Alvenaria e Revestimentos: reparos de cerâmicas, gesso e paredes",
+          "Pintura: técnicas para paredes, tetos, pisos e portas",
+          "Manutenção Predial: rotinas preventivas, corretivas e inspeção de equipamentos",
+          "Tratamento de Água: limpeza e tratamento de piscina"
+        ],
+        "perguntas_provaveis": [
+          {
+            "pergunta": "Como você realiza a identificação e o reparo de vazamentos em tubulações?",
+            "dica": "Mostre conhecimento prático em encanamentos de água, esgoto e pluvial."
+          },
+          {
+            "pergunta": "Qual é a sua experiência com reparos de alvenaria e gesso?",
+            "dica": "Cite exemplos claros de correções em revestimentos cerâmicos e paredes."
+          },
+          {
+            "pergunta": "Como você organiza a rotina de manutenção preventiva e corretiva no dia a dia?",
+            "dica": "Destaque a capacidade de seguir ordens de serviço e atender chamados com agilidade."
+          },
+          {
+            "pergunta": "Você sabe realizar a limpeza e o tratamento de piscina?",
+            "dica": "Explique de forma objetiva os passos para manter a piscina adequada para uso."
+          }
+        ],
+        "perguntas_empresa": [
+          "Como funciona a escala de plantão para o atendimento dos chamados de manutenção?",
+          "Quais são as ferramentas e equipamentos de segurança mais utilizados na rotina do hotel?",
+          "Existe algum treinamento específico para as rotinas de manutenção predial na empresa?"
+        ]
+      }
     },
     {
       "id": "gupy-12989720",
@@ -919,7 +1020,39 @@
         "trabalho em equipe"
       ],
       "pontos_atencao": "Exige ensino médio completo e experiência anterior na área de manutenção predial, elétrica, hidráulica ou correlatas.",
-      "data_coleta": "2026-12-24T17:13:54+00:00"
+      "data_coleta": "2026-12-24T17:13:54+00:00",
+      "roteiro": {
+        "temas": [
+          "Eletrica: noções de instalações e troca de lâmpadas com segurança",
+          "Hidraulica: identificação e reparo de vazamentos simples",
+          "Manutencao: conceitos de preventiva e corretiva",
+          "Seguranca: uso adequado de ferramentas e EPIs",
+          "Organizacao: conservação de equipamentos e materiais"
+        ],
+        "perguntas_provaveis": [
+          {
+            "pergunta": "Qual sua experiência com manutenção predial e pequenos reparos?",
+            "dica": "Mostre exemplos práticos de manutenções elétricas e hidráulicas que você já realizou."
+          },
+          {
+            "pergunta": "Como você lida com pedidos urgentes do gestor de manutenção?",
+            "dica": "Destaque sua capacidade de organização e foco na priorização das demandas."
+          },
+          {
+            "pergunta": "Quais cuidados você toma ao utilizar ferramentas e equipamentos?",
+            "dica": "Enfatize a atenção à segurança, conservação e limpeza dos materiais."
+          },
+          {
+            "pergunta": "Como você atua quando identifica uma falha que exige manutenção corretiva?",
+            "dica": "Explique seu método para relatar o problema e auxiliar na solução rápida."
+          }
+        ],
+        "perguntas_empresa": [
+          "Como funciona a rotina de atendimento aos chamados de manutenção na empresa?",
+          "Quais são os principais tipos de manutenções prediais mais frequentes no dia a dia?",
+          "Como a equipe de manutenção é estruturada para o trabalho em grupo?"
+        ]
+      }
     },
     {
       "id": "gupy-12832588",
@@ -943,7 +1076,39 @@
         "motores trifásicos"
       ],
       "pontos_atencao": "A vaga exige formação técnica específica (Eletrotécnica, Mecânica, Eletrônica, Automação ou Eletromecânica) e atuação presencial em Maceió/AL.",
-      "data_coleta": "2026-12-24T17:13:32+00:00"
+      "data_coleta": "2026-12-24T17:13:32+00:00",
+      "roteiro": {
+        "temas": [
+          "Manutenção Industrial: revisar rotinas de preventiva, corretiva e preditiva em máquinas industriais.",
+          "Segurança do Trabalho: revisar normas regulamentadoras como NR10 e NR12 aplicadas à indústria.",
+          "Eletricidade: revisar leitura de diagramas elétricos, comandos elétricos e motores trifásicos.",
+          "Automação: revisar inversores de frequência, CLPs e tipos de sensores industriais.",
+          "Mecânica Básica: revisar alinhamento, balanceamento, pneumática, hidráulica e elementos de máquinas."
+        ],
+        "perguntas_provaveis": [
+          {
+            "pergunta": "Como você realiza o diagnóstico de uma falha elétrica em um painel de comando?",
+            "dica": "Mostre método, uso de instrumentos de medição e atenção estrita às normas da NR10."
+          },
+          {
+            "pergunta": "Descreva sua experiência com manutenções preventivas e corretivas em motores trifásicos.",
+            "dica": "Cite exemplos práticos de intervenções realizadas e o impacto na redução de paradas não planejadas."
+          },
+          {
+            "pergunta": "Como você garante a segurança durante uma intervenção em sistemas eletromecânicos?",
+            "dica": "Enfatize o uso correto de EPIs, bloqueio de energias perigosas e cumprimento da NR10 e NR12."
+          },
+          {
+            "pergunta": "Qual é a sua familiaridade com a leitura e interpretação de diagramas elétricos?",
+            "dica": "Destaque a capacidade de rastrear circuitos e identificar componentes rapidamente usando o esquema."
+          }
+        ],
+        "perguntas_empresa": [
+          "Como é estruturado o plano de manutenção preventiva na unidade de Maceió?",
+          "Quais são os principais desafios de automação e elétrica encontrados nas linhas de produção da fábrica?",
+          "Como a equipe de manutenção interage com os setores de produção e qualidade no dia a dia?"
+        ]
+      }
     },
     {
       "id": "QWpNWUdGMUZKOEd6TExKR0FBQUFBQT09OkVzd0JDb3dCUVVSRVlsZGxXV3RYVTNac2NqYzBTQzFSZVRZeWJHNXRaR1pET0VwYVVXZzVXR05CTlhoWmFIZHJiMEZSY3pkbE5XdE5lRGxvU0VkWk5sWnJlamx4U1ZkQ1NuaGZNa1ZPTW1GNGNIQjZUMnhFUzFOMVZsQjNSM0EwYm01cmVHWm9SbVJ1VlZWSGVFdERhMjVNV20xYWVuRk9VMGRTTjFOdmJGVk5ZbmRSUjBsMGVVNWxRV3d3Y0RKNGJra1NGMVZzU1hSaE9XWnBUV1p5Vm5kUVFWQXdUMHhvTUVFd0dpSkJTRTR3UlRkRmFGaHpZM0Y2YmxOb1VWQnlUa1ZhZDAxNU1HWk5SVUZxTVhOMzplMTAxODdjMA",
@@ -965,7 +1130,39 @@
         "normas de segurança"
       ],
       "pontos_atencao": "Exige formação técnica em Eletromecânica, Eletrotécnica, Mecatrônica, Eletrônica Industrial ou áreas correlatas.",
-      "data_coleta": "2026-12-24T17:12:11+00:00"
+      "data_coleta": "2026-12-24T17:12:11+00:00",
+      "roteiro": {
+        "temas": [
+          "Manutenção Industrial: procedimentos preventivos, preditivos e corretivos em máquinas industriais",
+          "Máquinas CNC: diagnóstico de falhas em centros de usinagem e tornos CNC",
+          "Elétrica Industrial: interpretação de diagramas elétricos e eletrônicos",
+          "Normas de Segurança: cumprimento das NRs aplicadas à manutenção eletromecânica",
+          "Sistemas e Registros: uso de relatórios técnicos e ordens de manutenção em ERP"
+        ],
+        "perguntas_provaveis": [
+          {
+            "pergunta": "Como você realiza o diagnóstico de falhas em um torno CNC que parou de funcionar?",
+            "dica": "Mostre método estruturado de análise usando diagramas elétricos e testes passo a passo."
+          },
+          {
+            "pergunta": "Qual sua experiência com manutenção preventiva em centros de usinagem?",
+            "dica": "Destaque rotinas de inspeção, lubrificação e testes operacionais realizados."
+          },
+          {
+            "pergunta": "Como você garante o cumprimento das normas de segurança durante uma intervenção corretiva urgente?",
+            "dica": "Enfatize o uso de EPIs, bloqueio de energias perigosas e respeito às NRs."
+          },
+          {
+            "pergunta": "Descreva uma situação em que você identificou e corrigiu um problema eletromecânico complexo.",
+            "dica": "Relate o problema, a ação técnica executada e o resultado na confiabilidade do equipamento."
+          }
+        ],
+        "perguntas_empresa": [
+          "Quais são os principais modelos de máquinas CNC e centros de usinagem presentes no parque industrial da Metric Usinagem?",
+          "Como é feita a integração entre a equipe de manutenção e os setores de produção e planejamento?",
+          "Quais softwares de ERP a empresa utiliza para o registro das ordens de manutenção?"
+        ]
+      }
     },
     {
       "id": "gupy-12987068",
@@ -987,7 +1184,39 @@
         "Metodologias Ativas"
       ],
       "pontos_atencao": "Exige titulação mínima de especialização, Bacharelado em Engenharia Elétrica e currículo Lattes atualizado.",
-      "data_coleta": "2026-12-24T17:16:19+00:00"
+      "data_coleta": "2026-12-24T17:16:19+00:00",
+      "roteiro": {
+        "temas": [
+          "Sistemas de Controle: revisar malhas de controle fechado e aberto",
+          "Automação Industrial: revisar conceitos de CLP e supervisórios",
+          "Eletrônica: revisar circuitos analógicos e digitais aplicados",
+          "Metodologias Ativas: revisar sala de aula invertida e aprendizagem baseada em problemas",
+          "Ensino a Distância: revisar estratégias de engajamento em aulas síncronas"
+        ],
+        "perguntas_provaveis": [
+          {
+            "pergunta": "Como você planeja suas aulas online ao vivo para manter o engajamento dos alunos?",
+            "dica": "Mostre familiaridade com metodologias ativas e interação via chat no Microsoft Teams."
+          },
+          {
+            "pergunta": "Qual é a sua experiência com o uso de ferramentas digitais e sistemas acadêmicos?",
+            "dica": "Destaque seu domínio do Microsoft Teams e facilidade com plataformas de ensino remoto."
+          },
+          {
+            "pergunta": "Como você lida com o cumprimento de prazos acadêmicos e registros no sistema SIA?",
+            "dica": "Enfatize sua organização, pontualidade e rigor com os prazos institucionais."
+          },
+          {
+            "pergunta": "De que forma você estimula o uso do material didático institucional e referências bibliográficas?",
+            "dica": "Explique como orienta a leitura crítica e reflexiva alinhada ao plano de ensino."
+          }
+        ],
+        "perguntas_empresa": [
+          "Como funciona o suporte técnico e pedagógico para os professores durante as aulas ao vivo no Microsoft Teams?",
+          "Quais são os principais desafios de engajamento dos alunos no curso de Engenharia Elétrica neste formato remoto?",
+          "Como a coordenação do curso realiza o acompanhamento e o feedback do desempenho docente?"
+        ]
+      }
     }
   ]
 }
