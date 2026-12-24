@@ -105,6 +105,30 @@
     </div>
   </dialog>
 
+  <dialog id="manual" aria-labelledby="manual-titulo"
+    class="mx-auto mb-0 mt-auto max-h-[88dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-3xl border border-b-0 border-slate-800 bg-cartao p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-slate-200 backdrop:bg-black/60">
+    <h2 id="manual-titulo" tabindex="-1" autofocus class="text-lg font-bold text-white outline-none">Adicionar vaga</h2>
+    <p class="mt-1 text-sm leading-relaxed text-slate-400">Cole um anúncio do LinkedIn, da Gupy ou do WhatsApp. A vaga fica salva só neste aparelho e no backup.</p>
+    <form id="manual-form">
+      <label for="manual-cargo" class="mt-4 block text-sm font-bold text-white">Cargo</label>
+      <input id="manual-cargo" required maxlength="150" autocomplete="off" class="mt-1 h-12 w-full rounded-2xl border border-slate-700 bg-fundo px-4 text-base text-white outline-none placeholder:text-slate-400 focus:border-ciano">
+      <label for="manual-descricao" class="mt-4 block text-sm font-bold text-white">Anúncio</label>
+      <textarea id="manual-descricao" required maxlength="6000" rows="7" placeholder="Cole aqui o texto da vaga" class="mt-1 w-full rounded-2xl border border-slate-700 bg-fundo p-4 text-base leading-relaxed text-white outline-none placeholder:text-slate-400 focus:border-ciano"></textarea>
+      <label for="manual-empresa" class="mt-4 block text-sm font-bold text-white">Empresa (opcional)</label>
+      <input id="manual-empresa" maxlength="100" autocomplete="off" class="mt-1 h-12 w-full rounded-2xl border border-slate-700 bg-fundo px-4 text-base text-white outline-none placeholder:text-slate-400 focus:border-ciano">
+      <label for="manual-cidade" class="mt-4 block text-sm font-bold text-white">Cidade (opcional)</label>
+      <input id="manual-cidade" maxlength="80" autocomplete="off" placeholder="Maceió/AL" class="mt-1 h-12 w-full rounded-2xl border border-slate-700 bg-fundo px-4 text-base text-white outline-none placeholder:text-slate-400 focus:border-ciano">
+      <label for="manual-modelo" class="mt-4 block text-sm font-bold text-white">Modelo de trabalho (opcional)</label>
+      <select id="manual-modelo" class="mt-1 h-12 w-full rounded-2xl border border-slate-700 bg-fundo px-4 text-base text-white outline-none placeholder:text-slate-400 focus:border-ciano">
+        <option value="">Não informado</option><option>Presencial</option><option>Híbrido</option><option>Remoto</option>
+      </select>
+      <label for="manual-link" class="mt-4 block text-sm font-bold text-white">Link da vaga (opcional)</label>
+      <input id="manual-link" type="url" maxlength="1000" autocomplete="off" placeholder="https://" class="mt-1 h-12 w-full rounded-2xl border border-slate-700 bg-fundo px-4 text-base text-white outline-none placeholder:text-slate-400 focus:border-ciano">
+      <button type="submit" class="mt-5 h-14 w-full rounded-2xl bg-ciano px-4 text-base font-bold text-fundo transition hover:bg-cyan-400 active:scale-[.98]">Salvar vaga</button>
+      <button id="fechar-manual" type="button" class="mt-2 h-12 w-full rounded-2xl text-sm font-semibold text-slate-300 transition hover:text-white">Fechar</button>
+    </form>
+  </dialog>
+
   <dialog id="curriculo" aria-labelledby="curriculo-titulo"
     class="mx-auto mb-0 mt-auto max-h-[88dvh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-t-3xl border border-b-0 border-slate-800 bg-cartao p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-slate-200 backdrop:bg-black/60">
     <h2 id="curriculo-titulo" tabindex="-1" autofocus class="text-lg font-bold text-white outline-none">Gerar currículo</h2>
@@ -161,6 +185,8 @@
         class="h-12 w-full rounded-2xl border border-slate-800 bg-cartao pl-12 pr-4 text-base text-white outline-none transition placeholder:text-slate-400 focus:border-ciano">
     </div>
     <div id="filtros" class="sem-barra -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-1" role="group" aria-label="Filtros rápidos"></div>
+
+    <button id="abrir-manual" type="button" aria-haspopup="dialog" class="mt-3 h-12 w-full rounded-2xl border border-dashed border-slate-700 px-4 text-sm font-bold text-cyan-300 transition hover:border-ciano active:scale-[.98]">+ Adicionar vaga manualmente</button>
 
     <div id="lista" class="mt-3 space-y-4" aria-live="polite">
       <div class="h-64 animate-pulse rounded-3xl bg-cartao"></div>
@@ -231,7 +257,8 @@
     }
     function statusDe(id) { return memoria[id]?.status || 'nova'; }
     function mudarStatus(vaga, status) {
-      if (status === 'nova') delete memoria[vaga.id];
+      if (vaga.manual) memoria[vaga.id] = { status, vaga };
+      else if (status === 'nova') delete memoria[vaga.id];
       else if (status === 'candidatada') memoria[vaga.id] = { status, vaga };
       else memoria[vaga.id] = { status };
       let salvou = true;
@@ -241,6 +268,39 @@
       avisar(!salvou ? 'Não foi possível salvar neste navegador'
         : status === 'nova' ? 'De volta em Novas'
         : status === 'candidatada' ? 'Movida para Candidatadas' : 'Movida para Descartadas');
+    }
+
+    // --- Vaga adicionada à mão ------------------------------------------------
+    function gravarMemoria(nova) {
+      try { localStorage.setItem(CHAVE, JSON.stringify(nova)); }
+      catch { avisar('Não foi possível salvar neste navegador'); return false; }
+      memoria = nova;
+      return true;
+    }
+    function salvarManual(evento) {
+      evento.preventDefault();
+      const valor = campo => $('manual-' + campo).value.trim();
+      if (!valor('cargo') || !valor('descricao')) return avisar('Preencha o cargo e o anúncio');
+      const vaga = {
+        id: 'manual-' + Date.now(), manual: true, titulo: valor('cargo'), descricao: valor('descricao'),
+        empresa: valor('empresa'), cidade: valor('cidade'), modelo: valor('modelo'), link: valor('link'),
+        data_coleta: new Date().toISOString()
+      };
+      // Se não salvar, a janela continua aberta para o texto colado não se perder.
+      if (!gravarMemoria({ ...memoria, [vaga.id]: { status: 'nova', vaga } })) return;
+      $('manual-form').reset();
+      $('manual').close();
+      $('busca').value = '';
+      irPara('nova', 'todas');
+      avisar('Vaga adicionada em Novas');
+    }
+    function excluirManual(v) {
+      if (!confirm('Excluir "' + v.titulo + '" de vez? Não dá para desfazer.')) return;
+      const nova = { ...memoria };
+      delete nova[v.id];
+      if (!gravarMemoria(nova)) return;
+      desenhar();
+      avisar('Vaga excluída');
     }
 
     // --- Backup das marcações -------------------------------------------------
@@ -254,11 +314,12 @@
     }
     // O arquivo pode ter sido alterado: só entra o que o painel sabe mostrar.
     function limparMarcacao(id, m) {
-      if (id === '__proto__' || !STATUS_SALVOS.includes(m?.status)) return null;
-      if (m.status === 'descartada') return { status: m.status };
+      const manual = m?.vaga?.manual === true;
+      if (id === '__proto__' || !(STATUS_SALVOS.includes(m?.status) || (manual && m.status === 'nova'))) return null;
+      if (m.status === 'descartada' && !manual) return { status: m.status };
       const v = m.vaga;
       if (!v || String(v.id) !== id || !v.titulo) return null;
-      const vaga = { id, nota: Math.max(0, Math.min(100, Number(v.nota) || 0)) };
+      const vaga = manual ? { id, manual } : { id, nota: Math.max(0, Math.min(100, Number(v.nota) || 0)) };
       for (const campo of ['titulo', 'empresa', 'local', 'link', 'modelo', 'cidade', 'motivo_match', 'pontos_atencao', 'data_coleta', 'site', 'descricao']) {
         vaga[campo] = typeof v[campo] === 'string' ? v[campo] : '';
       }
@@ -312,7 +373,9 @@
     function todasAsVagas() {
       const ids = new Set(vagas.map(v => v.id));
       const antigas = Object.values(memoria).map(m => m.vaga).filter(v => v && !ids.has(v.id));
-      return vagas.concat(antigas);
+      // As adicionadas à mão vêm primeiro, a mais recente no topo.
+      const manuais = antigas.filter(v => v.manual).sort((a, b) => String(b.data_coleta).localeCompare(String(a.data_coleta)));
+      return manuais.concat(vagas, antigas.filter(v => !v.manual));
     }
 
     // --- Utilidades -----------------------------------------------------------
@@ -569,8 +632,10 @@
       const titulos = criar('div', 'min-w-0 flex-1');
       titulos.append(criar('h2', 'text-base font-bold leading-snug text-white break-words sm:text-lg', v.titulo));
       const coleta = dataHora(v.data_coleta);
-      if (coleta) titulos.append(criar('p', 'mt-1 font-mono text-xs text-slate-400', 'Coletada ' + coleta));
-      topo.append(anel(v.nota), titulos);
+      if (coleta) titulos.append(criar('p', 'mt-1 font-mono text-xs text-slate-400', (v.manual ? 'Adicionada ' : 'Coletada ') + coleta));
+      // Vaga adicionada à mão não passa pelo robô, então não tem nota.
+      if (!v.manual) topo.append(anel(v.nota));
+      topo.append(titulos);
 
       const badges = criar('ul', 'mt-4 flex flex-wrap gap-2');
       if (v.empresa) badges.append(badge('empresa', v.empresa));
@@ -591,6 +656,13 @@
         texto.append(criar('strong', 'font-semibold text-ambar', 'Atenção: '), v.pontos_atencao);
         alerta.append(icone('alerta', 'mt-0.5 size-4 text-ambar'), texto);
         el.append(alerta);
+      }
+
+      if (v.manual && v.descricao) {
+        const anuncio = criar('details', 'mt-3 px-1 text-sm leading-relaxed text-slate-300');
+        anuncio.append(criar('summary', 'min-h-9 cursor-pointer font-semibold text-cyan-300', 'Ver anúncio'),
+          criar('p', 'mt-1 whitespace-pre-wrap break-words', v.descricao));
+        el.append(anuncio);
       }
 
       const palavras = v.palavras_chave_ats || [];
@@ -627,6 +699,7 @@
       if (status !== 'nova') acoes.append(botaoIcone('voltar', 'Voltar para Novas', 'hover:border-ciano hover:text-ciano', () => mudarStatus(v, 'nova')));
       if (status !== 'candidatada') acoes.append(botaoIcone('check', 'Marcar como Candidatada', 'hover:border-esmeralda hover:text-esmeralda', () => mudarStatus(v, 'candidatada')));
       if (status !== 'descartada') acoes.append(botaoIcone('lixeira', 'Descartar', 'hover:border-rose-400 hover:text-rose-400', () => mudarStatus(v, 'descartada')));
+      else if (v.manual) acoes.append(botaoIcone('lixeira', 'Excluir de vez', 'hover:border-rose-400 hover:text-rose-400', () => excluirManual(v)));
       el.append(acoes);
       return el;
     }
@@ -764,6 +837,9 @@
     $('cv-fechar').addEventListener('click', () => $('curriculo').close());
     $('curriculo').addEventListener('close', () => { cv.pedido++; });
     $('curriculo').addEventListener('click', e => { if (e.target === $('curriculo')) $('curriculo').close(); });
+    $('abrir-manual').addEventListener('click', () => $('manual').showModal());
+    $('fechar-manual').addEventListener('click', () => $('manual').close());
+    $('manual-form').addEventListener('submit', salvarManual);
     $('fechar-roteiro').addEventListener('click', () => $('roteiro').close());
     $('roteiro').addEventListener('click', e => { if (e.target === $('roteiro')) $('roteiro').close(); });
     $('copiar-roteiro').addEventListener('click', async () => {
